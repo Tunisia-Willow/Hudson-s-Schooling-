@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Number Racers | Hudson's Learning HQ</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-numbers">
+<main id="app"></main>
+<script src="common.js"></script>
+<script>
+const THINGS = [["race cars","🏎️"],["monster trucks","🛻"],["fish","🐟"],["worms","🪱"],["stickers","⭐"],["toy trucks","🚚"]];
+
+function baseTen(n){
+  const t=Math.floor(n/10), o=n%10;
+  const rod='<div class="rod">'+'<i></i>'.repeat(10)+'</div>';
+  return `<div class="b10">${rod.repeat(t)}<div class="ones">${'<i></i>'.repeat(o)}</div></div>`;
+}
+
+startDashboard({
+  page:"numbers", title:"Number Racers", icon:"🏎️", runner:"🏎️",
+  confetti:["🏎️","🏁","⭐","🔢"],
+  intro:"Zoom zoom, Hudson! Race through numbers all the way to 120!",
+  activities:[
+    { title:"What Comes Next?", icon:"🏁", desc:"Count up and back by 1s and 10s", std:"MA.1.NSO.1.1",
+      gen(){
+        const step=pick([1,1,10]), dir=pick([1,1,-1]);
+        const start = dir===1 ? rand(0,120-step*3) : rand(step*3,120);
+        const seq=[0,1,2].map(k=>start+dir*step*k);
+        const ans=start+dir*step*3;
+        const how=(dir===1?"Count up":"Count back")+(step===10?" by 10s":" by 1s");
+        return { q:`${how}! What number comes next?`,
+          say:`${how}. ${seq.join(", ")}. What number comes next?`,
+          visual:`<div class="seq">${seq.map(x=>`<span class="pill">${x}</span>`).join("")}<span class="pill blank">?</span></div>`,
+          choices:makeChoices(ans,[ans+1,ans-1,ans+10,ans-10,seq[2],ans+2],4,0,120), answer:ans,
+          hint: step===10?"Only the tens number changes!":"Say the numbers out loud." };
+      }},
+    { title:"Tens & Ones", icon:"🧱", desc:"Rods of 10 and little ones", std:"MA.1.NSO.1.3",
+      gen(){
+        const n=rand(11,99), t=Math.floor(n/10), o=n%10, type=pick(["what","what","tens","split"]);
+        if(type==="what") return { q:"What number do the blocks show?",
+          say:"Count the tens rods, then the ones. What number do the blocks show?",
+          visual:baseTen(n), choices:makeChoices(n,[o*10+t,n+10,n-10,n+1,n-1],4,10,99), answer:n,
+          hint:"Count the tall rods by 10s, then count the little ones." };
+        if(type==="tens") return { q:`How many tens are in ${n}?`, visual:baseTen(n),
+          choices:makeChoices(t,[o,t+1,t-1,n],4,0,99), answer:t, hint:"Count the tall rods." };
+        const ans=`${t} tens and ${o} ones`;
+        const wrong=[`${o} tens and ${t} ones`,`${t} tens and ${(o+3)%10} ones`,`${(t%9)+1} tens and ${o} ones`];
+        return { q:`Which one means ${n}?`, say:`Which one means ${numWord(n)}?`, wide:true, small:true,
+          choices:shuffle([ans,...new Set(wrong.filter(w=>w!==ans))].slice(0,4)), answer:ans,
+          hint:"The first number is the tens. The second number is the ones." };
+      }},
+    { title:"Who Has More?", icon:"🐊", desc:"Compare numbers with > < =", std:"MA.1.NSO.1.4",
+      gen(){
+        if(Math.random()<0.5){
+          const [A,B]=people(2), th=pick(THINGS);
+          let a=rand(10,99), b=rand(10,99); while(b===a) b=rand(10,99);
+          if(Math.random()<0.4) b=(a%10)*10+Math.floor(a/10) || a+1; /* tricky flipped digits */
+          if(b===a||b<10) b=a+rand(1,8);
+          const ans=a>b?A:B;
+          return { q:`${A} has ${a} ${th[0]}. ${B} has ${b} ${th[0]}. Who has more?`,
+            visual:`<div class="bigemoji">${th[1]}</div>`, choices:[A,B], answer:ans,
+            hint:"Look at the tens first!" };
+        }
+        let a=rand(10,99), b=Math.random()<0.2?a:rand(10,99);
+        const ans=a>b?">":a<b?"<":"=";
+        const word={">":"is greater than","<":"is less than","=":"is equal to"};
+        return { q:`Which sign goes in the box?`, say:`${a}, blank, ${b}. Which sign goes in the box? Greater than, less than, or equal to?`,
+          visual:`<div class="eq">${a} <span class="box">?</span> ${b}</div>`,
+          choices:[">","<","="], answer:ans,
+          show:c=>`${esc(c)} <span style="font-size:16px">${word[c]}</span>`,
+          hint:"The alligator mouth eats the bigger number! 🐊" };
+      }},
+    { title:"Count 'Em Up", icon:"🛻", desc:"Count the trucks, fish and cars", std:"MA.1.NSO.1.1",
+      gen(){
+        const th=pick(THINGS), n=rand(6,25);
+        return { q:`How many ${th[0]}?`, say:`Count carefully, Hudson. How many ${th[0]}?`,
+          visual:emojiRow(th[1],n), choices:numChoices(n,1,30), answer:n,
+          hint:"Touch each one as you count." };
+      }},
+    { title:"Hear the Number", icon:"👂", desc:"Listen and find the number", std:"MA.1.NSO.1.2",
+      gen(){
+        const n=rand(11,120), t=Math.floor(n/10), o=n%10;
+        const cands=[n+10,n-10,n+1];
+        if(n<100 && o!==t && o>0) cands.unshift(o*10+t);       /* 64 → 46 */
+        if(n<100 && o>0) cands.unshift(Number(`${t*10}${o}`)); /* 64 → 604 */
+        return { q:"Listen! Which number did you hear?", say:`Find the number ${numWord(n)}.`,
+          visual:`<button class="btn say-btn" data-say="${numWord(n)}">🔊 Hear it again</button>`,
+          choices:makeChoices(n,cands,4,0,999), answer:n, hint:`It is spelled ${numWord(n)}.` };
+      }}
+  ]
+});
+</script>
+</body>
+</html>

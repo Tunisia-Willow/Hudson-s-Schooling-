@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monster Truck Math | Hudson's Learning HQ</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-addsub">
+<main id="app"></main>
+<script src="common.js"></script>
+<script>
+const PICS=["🛻","🏎️","🐟","⭐","🚚","🎣"];
+
+/* Word problems starring Hudson's family */
+const WORD_PROBLEMS=[
+  ()=>{const[A,B]=people(2),a=rand(2,10),b=rand(2,9);
+    return {t:`${A} caught ${a} fish at the lake. ${B} caught ${b} fish. How many fish did they catch in all?`,ans:a+b,e:"🐟"};},
+  ()=>{const[A,B]=people(2),a=rand(8,18),b=rand(2,a-2);
+    return {t:`${A} had ${a} race cars. ${A} gave ${b} race cars to ${B}. How many race cars does ${A} have now?`,ans:a-b,e:"🏎️"};},
+  ()=>{const[A,B]=people(2),a=rand(7,16),b=rand(2,a-2);
+    return {t:`${A} has ${a} monster trucks. ${B} has ${b} monster trucks. How many more monster trucks does ${A} have than ${B}?`,ans:a-b,e:"🛻"};},
+  ()=>{const[A]=people(1),a=rand(3,10),b=rand(2,9);
+    return {t:`${A} saw ${a} heroes in red suits and ${b} heroes in blue suits. How many heroes did ${A} see in all?`,ans:a+b,e:"🦸"};},
+  ()=>{const[A]=people(1),a=rand(10,18),b=rand(2,9);
+    return {t:`${A} dug up ${a} worms for fishing. ${b} worms wiggled away. How many worms are left?`,ans:a-b,e:"🪱"};},
+  ()=>{const[A,B,C]=people(3),a=rand(1,7),b=rand(1,6),c=rand(1,6);
+    return {t:`${A} found ${a} rocks, ${B} found ${b} rocks, and ${C} found ${c} rocks by the lake. How many rocks did they find in all?`,ans:a+b+c,e:"🪨"};},
+  ()=>{const[A]=people(1),a=rand(2,9),c=rand(a+2,18);
+    return {t:`${A} had ${a} toy trucks. After a birthday party, ${A} had ${c} toy trucks. How many new trucks did ${A} get?`,ans:c-a,e:"🎁"};},
+  ()=>{const a=rand(3,10),b=rand(2,8);
+    return {t:`Hudson sang ${a} songs at church on Sunday and ${b} songs at home. How many songs did Hudson sing?`,ans:a+b,e:"⛪"};},
+  ()=>({t:`Jesus fed a big crowd with a boy's lunch: 5 loaves of bread and 2 fish. How many loaves and fish is that in all?`,ans:7,e:"🍞"}),
+  ()=>{const[A]=people(1),a=rand(3,9),b=rand(2,9);
+    return {t:`${A}'s monster truck jumped over ${a} cars. Then it jumped over ${b} more cars. How many cars did it jump over?`,ans:a+b,e:"🚗"};},
+  ()=>{const[A,B]=people(2),a=rand(9,17),b=rand(2,8);
+    return {t:`There were ${a} cookies on the plate. ${A} and ${B} ate ${b} cookies. How many cookies are left?`,ans:a-b,e:"🍪"};},
+  ()=>{const[A,B]=people(2),b=rand(3,8),more=rand(2,6);
+    return {t:`${B} has ${b} fishing lures. ${A} has ${more} more lures than ${B}. How many lures does ${A} have?`,ans:b+more,e:"🎣"};}
+];
+
+startDashboard({
+  page:"addsub", title:"Monster Truck Math", icon:"🛻", runner:"🛻",
+  confetti:["🛻","💥","⭐","🔥"],
+  intro:"Rev it up, Hudson! Crush these adding and subtracting problems like a monster truck!",
+  activities:[
+    { title:"Quick Facts to 10", icon:"⚡", desc:"Add and subtract within 10", std:"MA.1.NSO.2.1",
+      gen(){
+        const e=pick(PICS);
+        if(Math.random()<0.55){ const a=rand(0,9), b=rand(0,10-a);
+          return { q:`${a} + ${b} = ?`, say:`${a} plus ${b} equals what?`,
+            visual:`<div class="group">${emojiRow(e,a)}<span class="op">+</span>${emojiRow(e,b)}</div>`,
+            choices:numChoices(a+b,0,20), answer:a+b, hint:"Count them all together." }; }
+        const a=rand(2,10), b=rand(1,a);
+        return { q:`${a} − ${b} = ?`, say:`${a} minus ${b} equals what?`,
+          visual:emojiRow(e,a,b), choices:numChoices(a-b,0,20), answer:a-b,
+          hint:"Count the ones that are NOT crossed out." };
+      }},
+    { title:"Facts to 20", icon:"🔥", desc:"Bigger adding and subtracting", std:"MA.1.NSO.2.2",
+      gen(){
+        if(Math.random()<0.5){ const a=rand(3,10), b=rand(3,10);
+          return { q:`${a} + ${b} = ?`, say:`${a} plus ${b}`, visual:`<div class="bigemoji">${pick(PICS)}</div>`,
+            choices:numChoices(a+b,0,20), answer:a+b, hint:"Start at the bigger number and count up!" }; }
+        const a=rand(11,20), b=rand(2,9);
+        return { q:`${a} − ${b} = ?`, say:`${a} minus ${b}`, visual:`<div class="bigemoji">${pick(PICS)}</div>`,
+          choices:numChoices(a-b,0,20), answer:a-b, hint:"Think: what plus "+b+" makes "+a+"?" };
+      }},
+    { title:"Family Story Problems", icon:"👨‍👩‍👦", desc:"Word problems with your family", std:"MA.1.AR.1.2",
+      gen(){
+        const p=pick(WORD_PROBLEMS)();
+        return { q:p.t, visual:`<div class="bigemoji">${p.e}</div>`, choices:numChoices(p.ans,0,25), answer:p.ans,
+          hint:"Do we put together (+) or take away (−)? You can draw it!" };
+      }},
+    { title:"Mystery Number", icon:"🕵️", desc:"Find the missing number", std:"MA.1.AR.2.3",
+      gen(){
+        const a=rand(1,10), b=rand(1,10), c=a+b, type=pick(["a+?","?+b","c-?"]);
+        let eq, ans, spoken;
+        if(type==="a+?"){ eq=`${a} + <span class="box">?</span> = ${c}`; ans=b; spoken=`${a} plus what equals ${c}?`; }
+        else if(type==="?+b"){ eq=`<span class="box">?</span> + ${b} = ${c}`; ans=a; spoken=`What plus ${b} equals ${c}?`; }
+        else { eq=`${c} − <span class="box">?</span> = ${a}`; ans=b; spoken=`${c} minus what equals ${a}?`; }
+        return { q:"What number is hiding in the box?", say:spoken, visual:`<div class="eq">${eq}</div>`,
+          choices:numChoices(ans,0,20), answer:ans, hint:"Try each answer in the box and check!" };
+      }},
+    { title:"True or False?", icon:"⚖️", desc:"Does the = sign tell the truth?", std:"MA.1.AR.2.2",
+      gen(){
+        const a=rand(1,9), b=rand(1,9), s=a+b;
+        let c=rand(1,Math.min(9,s-1)), d=s-c;
+        const truth=Math.random()<0.5;
+        if(!truth) d=d+pick([1,-1,2]);
+        if(d<0) d=1;
+        const isTrue=(a+b)===(c+d);
+        return { q:"Is this true or false?", say:`${a} plus ${b} equals ${c} plus ${d}. True or false?`,
+          visual:`<div class="eq">${a} + ${b} = ${c} + ${d}</div>`,
+          choices:["True","False"], answer:isTrue?"True":"False",
+          show:c=>c==="True"?"✅ True":"❌ False", hint:"The = sign means both sides are the SAME amount." };
+      }},
+    { title:"Tens Turbo", icon:"🚀", desc:"Add and take away 10s", std:"MA.1.NSO.2.3–2.5",
+      gen(){
+        const type=pick(["+10","-10","2d+1d","tens-tens"]);
+        let a,b,ans,op;
+        if(type==="+10"){ a=rand(1,89); b=10; ans=a+b; op="+"; }
+        else if(type==="-10"){ a=rand(11,99); b=10; ans=a-b; op="−"; }
+        else if(type==="2d+1d"){ a=rand(11,89); b=rand(1,9); ans=a+b; op="+"; }
+        else { a=rand(3,9)*10; b=rand(1,a/10-1)*10; ans=a-b; op="−"; }
+        return { q:`${a} ${op} ${b} = ?`, say:`${a} ${op==="+"?"plus":"minus"} ${b}`,
+          visual:`<div class="bigemoji">🚀</div>`, choices:numChoices(ans,0,100), answer:ans,
+          hint: b===10?"Adding or taking 10 only changes the tens number!":"Keep the tens, then work on the ones." };
+      }},
+    { title:"Three in a Row", icon:"🎣", desc:"Add three numbers", std:"MA.1.AR.1.1",
+      gen(){
+        let a=rand(1,9), b=10-a, c=rand(1,9);
+        if(Math.random()<0.4){ a=rand(1,6); b=rand(1,6); c=rand(1,6); }
+        const nums=shuffle([a,b,c]), s=a+b+c;
+        return { q:`${nums.join(" + ")} = ?`, say:`${nums.join(" plus ")}`,
+          visual:`<div class="bigemoji">🐟🐟🐟</div>`, choices:numChoices(s,0,25), answer:s,
+          hint:"Look for two numbers that make 10 first!" };
+      }}
+  ]
+});
+</script>
+</body>
+</html>

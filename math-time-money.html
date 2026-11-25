@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fishing Trip: Time, Money & Measuring | Hudson's Learning HQ</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-time">
+<main id="app"></main>
+<script src="common.js"></script>
+<script>
+/* ---- clock ---- */
+function clockSVG(h,m){
+  const rad=d=>d*Math.PI/180;
+  const hA=(h%12)*30+m*0.5, mA=m*6;
+  let nums="";
+  for(let k=1;k<=12;k++){
+    const x=100+70*Math.sin(rad(k*30)), y=100-70*Math.cos(rad(k*30))+8;
+    nums+=`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" font-size="22" font-weight="800" fill="#1d2a44" font-family="Baloo 2, sans-serif">${k}</text>`;
+  }
+  const hx=100+42*Math.sin(rad(hA)), hy=100-42*Math.cos(rad(hA));
+  const mx=100+64*Math.sin(rad(mA)), my=100-64*Math.cos(rad(mA));
+  return `<svg class="clock" viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" fill="#fff" stroke="#1c7ed6" stroke-width="9"/>${nums}
+    <line x1="100" y1="100" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="#e63946" stroke-width="9" stroke-linecap="round"/>
+    <line x1="100" y1="100" x2="${mx.toFixed(1)}" y2="${my.toFixed(1)}" stroke="#1d2a44" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="100" cy="100" r="7" fill="#1d2a44"/></svg>`;
+}
+const fmt=(h,m)=>`${h}:${m===0?"00":"30"}`;
+const sayTime=(h,m)=>m===0?`${h} o'clock`:`half past ${h}`;
+const nextH=h=>h===12?1:h+1, prevH=h=>h===1?12:h-1;
+const TIME_EVENTS=["goes fishing","goes to church","watches the monster truck show","races cars","eats lunch","goes to bed","reads the Bible"];
+
+/* ---- money ---- */
+const COINS={penny:{v:1,cls:"penny"},nickel:{v:5,cls:"nickel"},dime:{v:10,cls:"dime"},quarter:{v:25,cls:"quarter"}};
+const coin=(name,label=true)=>`<span class="coin ${COINS[name].cls}">${label?COINS[name].v+"¢":""}</span>`;
+
+/* ---- measuring ---- */
+const LONG_THINGS=[["fishing rod","🎣"],["race track","🏁"],["monster truck","🛻"],["snake","🐍"],["fish","🐟"],["pencil","✏️"],["boat","🛶"]];
+const bar=(label,emoji,n,color)=>`<div class="measure"><div class="label">${label}</div>
+  <div class="thing" style="width:${n*36}px;${color?"background:"+color:""}">${emoji}</div></div>`;
+
+startDashboard({
+  page:"time", title:"Fishing Trip", icon:"🎣", runner:"🚤",
+  confetti:["🐟","🎣","🐠","⏰","💰"],
+  intro:"Grab your fishing pole, Hudson! Let's tell time, count money, and measure stuff!",
+  activities:[
+    { title:"What Time Is It?", icon:"⏰", desc:"Read the clock: o'clock & half past", std:"MA.1.M.2.1",
+      gen(){
+        const h=rand(1,12), m=pick([0,30]), ans=fmt(h,m);
+        const cands=[fmt(h,m===0?30:0), fmt(nextH(h),m), fmt(prevH(h),m), m===30?fmt(nextH(h),30):fmt(h,30)];
+        const choices=[ans]; for(const c of shuffle(cands)) if(!choices.includes(c)&&choices.length<4) choices.push(c);
+        return { q:"What time does the clock show?", visual:clockSVG(h,m), choices:shuffle(choices), answer:ans,
+          hint:"The short red hand tells the hour. The long hand on 12 means o'clock. On 6 means half past." };
+      }},
+    { title:"Find the Clock", icon:"🕰️", desc:"Pick the clock that matches", std:"MA.1.M.2.1",
+      gen(){
+        const [A]=people(1), h=rand(1,12), m=pick([0,30]), ans=fmt(h,m);
+        const choices=[ans]; for(const c of shuffle([fmt(h,m?0:30),fmt(nextH(h),m),fmt(prevH(h),m)])) if(!choices.includes(c)) choices.push(c);
+        return { q:`${A} ${pick(TIME_EVENTS)} at ${sayTime(h,m)}. Which clock shows ${ans}?`,
+          choices:shuffle(choices), answer:ans, wide:true,
+          show:c=>{const[hh,mm]=c.split(":").map(Number); return clockSVG(hh,mm);},
+          hint: m===0?"O'clock: the long hand points straight up to 12.":"Half past: the long hand points down to 6." };
+      }},
+    { title:"Know Your Coins", icon:"🪙", desc:"Penny, nickel, dime, quarter", std:"MA.1.M.2.2",
+      gen(){
+        const names=Object.keys(COINS), type=pick(["value","value","name","biggest","smallest","penny","dollar"]);
+        if(type==="value"){ const c=pick(names);
+          return { q:`How much is a ${c} worth?`, visual:coin(c,false),
+            choices:["1¢","5¢","10¢","25¢"], answer:COINS[c].v+"¢", hint:"Penny 1, nickel 5, dime 10, quarter 25." }; }
+        if(type==="name"){ const c=pick(names);
+          return { q:`Which coin is worth ${COINS[c].v} cent${COINS[c].v>1?"s":""}?`, choices:names, answer:c, small:true,
+            show:n=>`${coin(n,false)} ${n}`, hint:"Penny 1, nickel 5, dime 10, quarter 25." }; }
+        if(type==="biggest") return { q:"Which coin is the BIGGEST?", choices:shuffle(names), answer:"quarter", small:true,
+            show:n=>`${coin(n,false)} ${n}`, hint:"It is worth 25 cents." };
+        if(type==="smallest") return { q:"Which coin is the SMALLEST? (Tricky!)", choices:shuffle(names), answer:"dime", small:true,
+            show:n=>`${coin(n,false)} ${n}`, hint:"This little coin is worth 10 cents!" };
+        if(type==="penny") return { q:"Which coin is brown, like copper?", choices:shuffle(names), answer:"penny", small:true,
+            show:n=>`${coin(n,false)} ${n}`, hint:"It is worth 1 cent." };
+        return { q:"How many pennies make one dollar?", visual:coin("penny")+" ➜ 💵",
+            choices:shuffle([10,25,50,100]), answer:100, hint:"A dollar is 100 cents!" };
+      }},
+    { title:"Piggy Bank Count", icon:"🐷", desc:"Count coins and dollar bills", std:"MA.1.M.2.3",
+      gen(){
+        const [A]=people(1);
+        if(Math.random()<0.3){
+          const tens=rand(0,4), fives=rand(0,3), ones=rand(1,5), total=tens*10+fives*5+ones;
+          let v=""; for(let i=0;i<tens;i++) v+=`<span class="bill">$10</span>`;
+          for(let i=0;i<fives;i++) v+=`<span class="bill">$5</span>`; for(let i=0;i<ones;i++) v+=`<span class="bill">$1</span>`;
+          return { q:`${A} is saving for a fishing boat. How many dollars?`, visual:`<div class="coins">${v}</div>`,
+            choices:makeChoices(total,[total+1,total-1,total+5,total-5,total+10],4,1,100), answer:total, show:c=>"$"+c,
+            hint:"Count the $10s by tens, then the $5s by fives, then the $1s." };
+        }
+        let d,n,p,total;
+        do{ d=rand(0,5); n=rand(0,4); p=rand(0,7); total=d*10+n*5+p; }while(total<3||total>100);
+        let v=""; for(let i=0;i<d;i++) v+=coin("dime"); for(let i=0;i<n;i++) v+=coin("nickel"); for(let i=0;i<p;i++) v+=coin("penny");
+        return { q:`${A} wants a new fishing lure. How much money is in the piggy bank?`, visual:`<div class="coins">${v}</div>`,
+          choices:makeChoices(total,[total+1,total-1,total+5,total-5,total+10,total-10],4,1,120), answer:total, show:c=>c+"¢",
+          hint:"Count dimes by 10s, then nickels by 5s, then pennies by 1s." };
+      }},
+    { title:"How Long?", icon:"📏", desc:"Measure with blocks", std:"MA.1.M.1.1",
+      gen(){
+        const [name,e]=pick(LONG_THINGS), n=rand(2,9);
+        return { q:`How many blocks long is the ${name}?`,
+          visual:`<div class="measure"><div class="thing" style="width:${n*36}px">${e}</div><div class="units">${"<span></span>".repeat(n)}</div></div>`,
+          choices:numChoices(n,1,12), answer:n, hint:"Count the blue blocks under it." };
+      }},
+    { title:"Longer or Shorter?", icon:"🎣", desc:"Compare lengths", std:"MA.1.M.1.1",
+      gen(){
+        const ps=people(3), [name,e]=pick(LONG_THINGS);
+        let lens=shuffle([rand(2,3),rand(5,6),rand(8,9)]);
+        const longest=Math.random()<0.5;
+        const target=longest?Math.max(...lens):Math.min(...lens);
+        const ans=ps[lens.indexOf(target)];
+        const colors=["#1c7ed6","#f76707","#2f9e44"];
+        return { q:`Whose ${name} is the ${longest?"LONGEST":"SHORTEST"}?`,
+          visual:`<div class="compare-rows">${ps.map((p,i)=>bar(p+"'s "+name,e,lens[i],colors[i])).join("")}</div>`,
+          choices:ps, answer:ans, small:true, hint:"Line them up and look at which end goes farthest." };
+      }}
+  ]
+});
+</script>
+</body>
+</html>

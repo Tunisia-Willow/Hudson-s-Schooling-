@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hero Shapes & Graphs | Hudson's Learning HQ</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-shapes">
+<main id="app"></main>
+<script src="common.js"></script>
+<script>
+const HERO_COLORS=["#e03131","#1971c2","#f59f00","#2f9e44","#9c36b5","#f06595","#1d2a44"];
+const SHAPES={
+  circle:   {sides:0, corners:0, svg:'<circle cx="100" cy="100" r="80"/>'},
+  "semi-circle":{sides:1, corners:2, svg:'<path d="M20 130 A80 80 0 0 1 180 130 Z"/>'},
+  triangle: {sides:3, corners:3, svg:'<polygon points="100,20 182,170 18,170"/>'},
+  square:   {sides:4, corners:4, svg:'<rect x="30" y="30" width="140" height="140"/>'},
+  rectangle:{sides:4, corners:4, svg:'<rect x="10" y="55" width="180" height="90"/>'},
+  trapezoid:{sides:4, corners:4, svg:'<polygon points="60,50 140,50 185,150 15,150"/>'},
+  hexagon:  {sides:6, corners:6, svg:'<polygon points="55,22 145,22 190,100 145,178 55,178 10,100"/>'}
+};
+const SHAPE_NAMES=Object.keys(SHAPES);
+const shapeSVG=(name,color)=>`<svg class="shape" viewBox="0 0 200 200"><g fill="${color||pick(HERO_COLORS)}" stroke="#1d2a44" stroke-width="5" stroke-linejoin="round">${SHAPES[name].svg}</g></svg>`;
+
+const SOLIDS={sphere:["🏀","⚽","🌎","🎱"],cube:["🎲","🧊"],cone:["🍦","🚧"],cylinder:["🥫","🔋","🛢️"],"rectangular prism":["📦","🧱","🎁"]};
+
+/* halves & fourths */
+const FR={
+  circleHalf:  {kind:"one half",  svg:'<path d="M100 20 A80 80 0 0 0 100 180 Z" fill="#ffc83d"/><circle cx="100" cy="100" r="80" fill="none"/><line x1="100" y1="20" x2="100" y2="180"/>'},
+  circleFourth:{kind:"one fourth",svg:'<path d="M100 100 L100 20 A80 80 0 0 1 180 100 Z" fill="#ffc83d"/><circle cx="100" cy="100" r="80" fill="none"/><line x1="100" y1="20" x2="100" y2="180"/><line x1="20" y1="100" x2="180" y2="100"/>'},
+  rectHalf:    {kind:"one half",  svg:'<rect x="20" y="50" width="80" height="100" fill="#ffc83d"/><rect x="20" y="50" width="160" height="100" fill="none"/><line x1="100" y1="50" x2="100" y2="150"/>'},
+  rectHalf2:   {kind:"one half",  svg:'<rect x="20" y="50" width="160" height="50" fill="#ffc83d"/><rect x="20" y="50" width="160" height="100" fill="none"/><line x1="20" y1="100" x2="180" y2="100"/>'},
+  rectFourth:  {kind:"one fourth",svg:'<rect x="20" y="50" width="80" height="50" fill="#ffc83d"/><rect x="20" y="50" width="160" height="100" fill="none"/><line x1="100" y1="50" x2="100" y2="150"/><line x1="20" y1="100" x2="180" y2="100"/>'},
+  rectFourth2: {kind:"one fourth",svg:'<rect x="20" y="50" width="40" height="100" fill="#ffc83d"/><rect x="20" y="50" width="160" height="100" fill="none"/><line x1="60" y1="50" x2="60" y2="150"/><line x1="100" y1="50" x2="100" y2="150"/><line x1="140" y1="50" x2="140" y2="150"/>'},
+  rectUneven:  {kind:"not equal parts",svg:'<rect x="20" y="50" width="45" height="100" fill="#ffc83d"/><rect x="20" y="50" width="160" height="100" fill="none"/><line x1="65" y1="50" x2="65" y2="150"/>'},
+  circleUneven:{kind:"not equal parts",svg:'<path d="M60 30.7 A80 80 0 0 0 60 169.3 Z" fill="#ffc83d"/><circle cx="100" cy="100" r="80" fill="none"/><line x1="60" y1="30.7" x2="60" y2="169.3"/>'}
+};
+const frSVG=k=>`<svg class="shape" viewBox="0 0 200 200"><g stroke="#1d2a44" stroke-width="5" fill="#fff">${FR[k].svg}</g></svg>`;
+
+/* tally marks */
+function tally(n){ let h=""; for(let i=0;i<Math.floor(n/5);i++) h+=`<span class="t5">||||</span>`; return `<span class="tally">${h}${"|".repeat(n%5)}</span>`; }
+
+startDashboard({
+  page:"shapes", title:"Hero Shapes & Graphs", icon:"🦸", runner:"🦸",
+  confetti:["🦸","⭐","🔺","🟦","⚡"],
+  intro:"Suit up, hero Hudson! Use your hero powers to find shapes, share fairly, and read graphs!",
+  activities:[
+    { title:"Name That Shape", icon:"🔺", desc:"Flat shapes", std:"MA.1.GR.1.1",
+      gen(){
+        const s=pick(SHAPE_NAMES);
+        return { q:"What is the name of this shape?", visual:shapeSVG(s), small:true,
+          choices:wordChoices(s,SHAPE_NAMES.filter(x=>!(s==="square"&&x==="rectangle")),4), answer:s, hint:"Count the sides and corners!" };
+      }},
+    { title:"Sides & Corners", icon:"📐", desc:"Count sides and corners", std:"MA.1.GR.1.1",
+      gen(){
+        if(Math.random()<0.25){
+          return { q:"Which shape has NO corners?", choices:wordChoices("circle",SHAPE_NAMES.filter(x=>x!=="semi-circle"),3),
+            answer:"circle", show:c=>shapeSVG(c), wide:true, hint:"It is round all the way around." };
+        }
+        const s=pick(["triangle","square","rectangle","trapezoid","hexagon"]), what=pick(["sides","corners"]);
+        const ans=SHAPES[s][what];
+        return { q:`How many ${what} does this ${s} have?`, visual:shapeSVG(s),
+          choices:makeChoices(ans,[3,4,5,6,ans+1,ans-1],4,0,8), answer:ans,
+          hint: what==="sides"?"Trace each straight side with your finger.":"Corners are the pointy parts where sides meet." };
+      }},
+    { title:"3D Hunt", icon:"🎲", desc:"Sphere, cube, cone, cylinder", std:"MA.1.GR.1.1",
+      gen(){
+        const names=Object.keys(SOLIDS), s=pick(names);
+        return { q:"What 3D shape is this like?", visual:`<div class="bigemoji">${pick(SOLIDS[s])}</div>`, small:true,
+          choices:wordChoices(s,names,4), answer:s,
+          hint:"Sphere = ball. Cube = dice. Cone = ice cream cone. Cylinder = can. Rectangular prism = box." };
+      }},
+    { title:"Share Fairly", icon:"🍕", desc:"Halves and fourths", std:"MA.1.GR.1.4",
+      gen(){
+        if(Math.random()<0.6){
+          const k=pick(Object.keys(FR));
+          return { q:"What do we call the yellow part?", visual:frSVG(k), small:true,
+            choices:["one half","one fourth","not equal parts"], answer:FR[k].kind,
+            hint:"Are all the parts the same size? How many parts are there?" };
+        }
+        const [A,B]=people(2), want=pick(["halves","fourths"]);
+        const good=want==="halves"?pick(["circleHalf","rectHalf","rectHalf2"]):pick(["circleFourth","rectFourth","rectFourth2"]);
+        const bad1=pick(["rectUneven","circleUneven"]);
+        const bad2=want==="halves"?pick(["circleFourth","rectFourth"]):pick(["circleHalf","rectHalf"]);
+        return { q:`${A} and ${B} are sharing a snack. Which picture shows ${want}?`,
+          choices:shuffle([good,bad1,bad2]), answer:good, show:k=>frSVG(k), wide:true,
+          hint: want==="halves"?"Halves = 2 equal parts.":"Fourths = 4 equal parts." };
+      }},
+    { title:"Fish Graph", icon:"🐟", desc:"Read a picture graph", std:"MA.1.DP.1.2",
+      gen(){
+        const ps=people(3), counts=[];
+        while(counts.length<3){ const c=rand(1,8); if(!counts.includes(c)) counts.push(c); }
+        const chart=`<div class="chart"><h3>🎣 Fish We Caught</h3>${ps.map((p,i)=>`<div class="r"><b>${p}</b><span>${"🐟".repeat(counts[i])}</span></div>`).join("")}<div class="key">Each 🐟 = 1 fish</div></div>`;
+        const type=pick(["howmany","most","fewest","more","total"]);
+        const i=rand(0,2); let j=(i+rand(1,2))%3;
+        if(type==="howmany") return { q:`How many fish did ${ps[i]} catch?`, visual:chart, choices:numChoices(counts[i],0,12), answer:counts[i], hint:`Count the fish next to ${ps[i]}.` };
+        if(type==="most") return { q:"Who caught the MOST fish?", visual:chart, choices:ps, answer:ps[counts.indexOf(Math.max(...counts))], small:true, hint:"Look for the longest row." };
+        if(type==="fewest") return { q:"Who caught the FEWEST fish?", visual:chart, choices:ps, answer:ps[counts.indexOf(Math.min(...counts))], small:true, hint:"Look for the shortest row." };
+        if(type==="more"){ const [x,y]=counts[i]>counts[j]?[i,j]:[j,i];
+          return { q:`How many more fish did ${ps[x]} catch than ${ps[y]}?`, visual:chart, choices:numChoices(counts[x]-counts[y],0,10), answer:counts[x]-counts[y], hint:"Match them up and count the extras." }; }
+        return { q:`How many fish did ${ps[i]} and ${ps[j]} catch together?`, visual:chart, choices:numChoices(counts[i]+counts[j],0,20), answer:counts[i]+counts[j], hint:"Add the two rows." };
+      }},
+    { title:"Tally Time", icon:"✏️", desc:"Read tally marks", std:"MA.1.DP.1.1",
+      gen(){
+        const cats=shuffle([["Monster trucks","🛻"],["Race cars","🏎️"],["Fishing boats","🚤"],["Fire trucks","🚒"]]).slice(0,3);
+        const counts=[]; while(counts.length<3){ const c=rand(2,13); if(!counts.includes(c)) counts.push(c); }
+        const chart=`<div class="chart"><h3>Our Favorite Rides</h3>${cats.map((c,i)=>`<div class="r"><b>${c[1]} ${c[0]}</b>${tally(counts[i])}</div>`).join("")}<div class="key">Each <span class="t5">||||</span> bundle = 5</div></div>`;
+        const type=pick(["howmany","howmany","most","fewest"]), i=rand(0,2);
+        if(type==="howmany") return { q:`How many votes for ${cats[i][0].toLowerCase()}?`, visual:chart, choices:numChoices(counts[i],0,20), answer:counts[i], hint:"Count each bundle as 5, then count the extra sticks." };
+        const big=type==="most"; const target=big?Math.max(...counts):Math.min(...counts);
+        return { q:`Which ride got the ${big?"MOST":"FEWEST"} votes?`, visual:chart, choices:cats.map(c=>c[0]), answer:cats[counts.indexOf(target)][0], small:true,
+          show:c=>esc(c), hint:"Count the marks for each ride." };
+      }}
+  ]
+});
+</script>
+</body>
+</html>

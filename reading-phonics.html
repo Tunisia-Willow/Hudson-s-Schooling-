@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sound Squad Phonics | Hudson's Learning HQ</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-phonics">
+<main id="app"></main>
+<script src="common.js"></script>
+<script>
+const SHORT_SETS=[["hat","hit","hot","hut"],["bag","beg","big","bug"],["pan","pen","pin","pun"],["tap","tip","top"],
+  ["bad","bed","bid","bud"],["fan","fin","fun"],["cap","cop","cup"],["sack","sick","sock"],["net","nut","not"],
+  ["pat","pet","pit","pot"],["ham","hem","him","hum"],["lag","leg","log"],["dig","dog","dug"],["rat","rot","rut"],["luck","lick","lock"]];
+const VOWEL_OF=w=>w.match(/[aeiou]/)[0];
+const MAGIC_E=[["kit","kite"],["cap","cape"],["tap","tape"],["hop","hope"],["cub","cube"],["pin","pine"],["rob","robe"],["not","note"],
+  ["tub","tube"],["man","mane"],["rid","ride"],["can","cane"],["dim","dime"],["bit","bite"],["plan","plane"],["slid","slide"]];
+const VOWEL_TEAMS=[["coat","cot"],["meet","met"],["bait","bat"],["feet","fit"],["goat","got"],["seat","set"],["road","rod"],
+  ["main","man"],["boot","but"],["moon","man"],["tail","tell"],["beach","bench"],["boat","bat"],["rain","ran"],["seed","sad"]];
+const STARTERS=[ /* emoji, word, sound, where */
+  ["🚢","ship","sh","start"],["🧀","cheese","ch","start"],["🍒","cherry","ch","start"],["🦈","shark","sh","start"],["🐚","shell","sh","start"],
+  ["👍","thumb","th","start"],["🐳","whale","wh","start"],["🛞","wheel","wh","start"],["🪑","chair","ch","start"],["👕","shirt","sh","start"],
+  ["🐟","fish","sh","end"],["🦆","duck","ck","end"],["🦷","tooth","th","end"],["🔒","lock","ck","end"],["🛻","truck","ck","end"],["🧦","sock","ck","end"],
+  ["🐸","frog","fr","start"],["🌳","tree","tr","start"],["🦀","crab","cr","start"],["🚂","train","tr","start"],["⭐","star","st","start"],
+  ["🐍","snake","sn","start"],["🥁","drum","dr","start"],["🛝","slide","sl","start"],["🍇","grapes","gr","start"],["🚩","flag","fl","start"],
+  ["☁️","cloud","cl","start"],["🧱","brick","br","start"],["🫐","blueberry","bl","start"],["🕷️","spider","sp","start"]];
+const DIGRAPHS=["sh","ch","th","wh","ck"], BLENDS=["fr","tr","cr","st","sn","dr","sl","gr","fl","cl","br","bl","sp"];
+const RHYMES=[["truck","duck","luck","stuck"],["fish","dish","wish"],["car","star","jar","far"],["boat","goat","coat","float"],
+  ["hop","top","mop","stop"],["cake","lake","bake","snake"],["king","ring","sing","wing"],["bug","hug","rug","mug"],
+  ["cat","hat","bat","sat"],["pen","ten","hen","men"],["tree","bee","see","free"],["night","light","bright","kite"]];
+const SIGHT=["the","said","was","they","have","come","what","where","there","could","would","were","from","your","because",
+  "friend","again","some","many","who","when","does","very","people","water","their","one","two","know","give","live",
+  "been","any","once","every","after","under","about","other","into","down","look","here","said","want","put","pull","full"];
+const ENDINGS=[
+  A=>({s:`${A} is ___ a big fish.`,a:"catching",c:["catch","catching","catches"]}),
+  A=>({s:`Yesterday, ${A} ___ to the lake.`,a:"walked",c:["walk","walked","walking"]}),
+  A=>({s:`Last night, the monster truck ___ over five cars.`,a:"jumped",c:["jump","jumped","jumping"]}),
+  A=>({s:`Look! ${A} is ___ the race car.`,a:"pushing",c:["push","pushed","pushing"]}),
+  A=>({s:`${A} has two toy ___.`,a:"boats",c:["boat","boats","boating"]}),
+  A=>({s:`Yesterday, ${A} ___ the broken track.`,a:"fixed",c:["fix","fixed","fixing"]}),
+  A=>({s:`There are three ___ in the pond.`,a:"ducks",c:["duck","ducks","ducking"]}),
+  A=>({s:`${A} and Hudson ___ tag yesterday.`,a:"played",c:["play","played","playing"]}),
+  A=>({s:`We are ___ songs at church.`,a:"singing",c:["sing","sings","singing"]}),
+  A=>({s:`Hudson has four monster ___.`,a:"trucks",c:["truck","trucks","trucking"]}),
+  A=>({s:`${A} is ___ for a worm.`,a:"looking",c:["look","looked","looking"]})
+];
+
+startDashboard({
+  page:"phonics", title:"Sound Squad Phonics", icon:"🔤", runner:"🐟",
+  confetti:["🔤","⭐","📚","🐟","✨"],
+  intro:"Turn up your super ears, Hudson! Listen to sounds and read words like a hero.",
+  activities:[
+    { title:"Super Ears", icon:"👂", desc:"Hear the word, find the word (short vowels)", std:"ELA.1.F.1.3",
+      gen(){
+        const set=pick(SHORT_SETS), w=pick(set);
+        if(Math.random()<0.3) return { q:`What vowel sound do you hear in “${w}”?`, say:`What vowel sound do you hear in ${w}? ${w}.`,
+          choices:["a","e","i","o","u"], answer:VOWEL_OF(w), hint:"Say the word slowly and listen to the middle sound." };
+        return { q:"Listen! Which word do you hear?", say:`Find the word: ${w}.`,
+          visual:`<button class="btn say-btn" data-say="${w}">🔊 Hear it again</button>`,
+          choices:shuffle([w,...shuffle(set.filter(x=>x!==w)).slice(0,2)]),
+          answer:w, hint:"Listen to the middle sound." };
+      }},
+    { title:"Magic E", icon:"🪄", desc:"Silent e makes the vowel say its name", std:"ELA.1.F.1.3",
+      gen(){
+        const [short,long]=pick(MAGIC_E);
+        if(Math.random()<0.35){ const w=pick([short,long]);
+          return { q:`Is the vowel long or short in “${w}”?`, say:`Is the vowel long or short in ${w}?`,
+            choices:["long","short"], answer:w.endsWith("e")?"long":"short", show:c=>c==="long"?"Long 🪄":"Short ✂️",
+            hint:"Magic E at the end makes the vowel say its name!" }; }
+        const w=pick([short,long]);
+        const other=pick(MAGIC_E.filter(p=>p[0]!==short))[w===long?1:0];
+        return { q:"Listen! Which word do you hear?", say:`Find the word: ${w}.`,
+          visual:`<button class="btn say-btn" data-say="${w}">🔊 Hear it again</button>`,
+          choices:shuffle([short,long,other]), answer:w, hint:"Does the vowel say its name? Then look for the magic E." };
+      }},
+    { title:"Vowel Teams", icon:"🚣", desc:"ai, ee, ea, oa, oo", std:"ELA.1.F.1.3",
+      gen(){
+        const pair=pick(VOWEL_TEAMS), w=pair[0];
+        const other=pick(VOWEL_TEAMS.filter(p=>p!==pair))[0];
+        return { q:"Listen! Which word do you hear?", say:`Find the word: ${w}.`,
+          visual:`<button class="btn say-btn" data-say="${w}">🔊 Hear it again</button>`,
+          choices:shuffle([w,pair[1],other]), answer:w, hint:"When two vowels go walking, the first one does the talking!" };
+      }},
+    { title:"Sound Starters", icon:"🚀", desc:"sh, ch, th, wh, ck & blends", std:"ELA.1.F.1.3",
+      gen(){
+        const [e,w,snd,where]=pick(STARTERS);
+        const pool=DIGRAPHS.includes(snd)?DIGRAPHS:BLENDS;
+        const shown=where==="start"?`<span class="box">__</span>${w.slice(2)}`:`${w.slice(0,-2)}<span class="box">__</span>`;
+        return { q:`What sound do you hear at the ${where==="start"?"beginning":"end"} of “${w}”?`,
+          say:`${w}. What sound do you hear at the ${where==="start"?"beginning":"end"} of ${w}?`,
+          visual:`<div style="text-align:center"><div class="bigemoji">${e}</div><div class="eq">${shown}</div></div>`,
+          choices:wordChoices(snd,pool.filter(x=>!(where==="end"&&x==="wh")),3), answer:snd,
+          hint:`Say it slowly: ${w}.` };
+      }},
+    { title:"Rhyme Time", icon:"🎵", desc:"Find the rhyming word", std:"ELA.1.F.1.2",
+      gen(){
+        const fam=pick(RHYMES), [w,r]=shuffle(fam);
+        const others=shuffle(RHYMES.filter(f=>f!==fam)).slice(0,2).map(f=>pick(f));
+        const choices=shuffle([r,...others]);
+        return { q:`Which word rhymes with “${w}”?`, say:`Which word rhymes with ${w}? ${choices.join(", ")}.`,
+          choices, answer:r, hint:"Rhyming words sound the same at the end, like truck and duck." };
+      }},
+    { title:"Sight Word Speedway", icon:"🏎️", desc:"Words to know by sight", std:"ELA.1.F.1.3",
+      gen(){
+        const w=pick(SIGHT), choices=shuffle([w,...shuffle([...new Set(SIGHT)].filter(x=>x!==w)).slice(0,3)]);
+        return { q:"Find the word you hear!", say:`Find the word: ${w}.`,
+          visual:`<button class="btn say-btn" data-say="${w}">🔊 Hear it again</button>`,
+          choices, answer:w, hint:"Look at the first letter." };
+      }},
+    { title:"Word Endings", icon:"🧩", desc:"-s, -ed, -ing", std:"ELA.1.F.1.3",
+      gen(){
+        const [A]=people(1), p=pick(ENDINGS)(A);
+        return { q:"Which word finishes the sentence?", say:p.s,
+          visual:`<div class="story sentence">${esc(p.s).replace("___",'<span class="box">?</span>')}</div>`,
+          choices:shuffle(p.c), answer:p.a, hint:"Read the sentence with each word. Which one sounds right?" };
+      }}
+  ]
+});
+</script>
+</body>
+</html>

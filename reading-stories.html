@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Story Adventures | Hudson's Learning HQ</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-stories">
+<main id="app"></main>
+<script src="common.js"></script>
+<script>
+/* Each story: title, emoji, sentences, and questions [question, right answer, wrong, wrong] */
+const STORIES=[
+  { title:"The Big Catch", e:"🎣",
+    text:["Hudson and Tom went fishing at the lake.","They got up early when the sun came up.","Tom put a worm on the hook.","Hudson waited and waited.","Then Hudson felt a big tug!","He reeled in a huge bass.","Hudson smiled and let the fish swim home."],
+    qs:[["Who went fishing?","Hudson and Tom","Hudson and Ellie","Jude and Tom"],
+        ["Where did they go fishing?","at the lake","at the beach","at the store"],
+        ["What did Tom put on the hook?","a worm","a cookie","a rock"],
+        ["What happened after Hudson waited?","He felt a big tug.","He went home.","He fell asleep."],
+        ["What did Hudson catch?","a bass","a shark","a boot"],
+        ["What did Hudson do at the end?","He let the fish swim home.","He ate the fish.","He threw his pole."]]},
+  { title:"Monster Truck Show", e:"🛻",
+    text:["Hudson and Danny went to the monster truck show.","The trucks were loud and huge.","A green truck jumped over six cars!","Then it did a big backflip.","Everyone cheered.","Hudson covered his ears and smiled."],
+    qs:[["Where did Hudson and Danny go?","to a monster truck show","to the lake","to school"],
+        ["What color was the truck that jumped?","green","red","blue"],
+        ["How many cars did the truck jump over?","six","two","ten"],
+        ["What did the truck do after the jump?","a big backflip","a nap","a car wash"],
+        ["Why did Hudson cover his ears?","The trucks were loud.","He was cold.","He was sad."]]},
+  { title:"The Hero Team", e:"🦸",
+    text:["Hudson, Jude, and Ellie made a hero team.","Hudson wore red. Jude wore blue. Ellie wore yellow.","One day they heard a little meow.","A kitten was stuck in a tree!","Hudson held the ladder. Jude climbed up. Ellie held out a blanket.","The kitten was safe!","The heroes learned that teamwork makes them strong."],
+    qs:[["Who was on the hero team?","Hudson, Jude, and Ellie","Hudson, Tom, and Anna","Ellie and Ryan"],
+        ["What color did Hudson wear?","red","blue","green"],
+        ["What was the problem?","A kitten was stuck in a tree.","The truck was broken.","It was raining."],
+        ["How did they save the kitten?","They worked together.","They called a dog.","They went home."],
+        ["What is the lesson of the story?","Working together makes us strong.","Kittens like trees.","Red is the best color."]]},
+  { title:"Jesus Calms the Storm", e:"⛵",
+    text:["Jesus and his friends got into a boat.","Jesus fell asleep.","A big storm came.","The wind blew and the waves were high.","His friends were scared. They woke Jesus up.","Jesus said, \"Peace, be still!\"","The wind stopped and the water was calm.","His friends were amazed."],
+    qs:[["Where were Jesus and his friends?","in a boat","in a house","on a mountain"],
+        ["What was Jesus doing when the storm came?","sleeping","fishing","eating"],
+        ["How did his friends feel in the storm?","scared","silly","sleepy"],
+        ["What happened after Jesus spoke?","The wind stopped.","The boat sank.","It snowed."],
+        ["What does this story teach us?","Jesus is powerful, so we do not need to be afraid.","Boats are fun.","Storms are good."]]},
+  { title:"A Lunch to Share", e:"🍞",
+    text:["A big crowd came to hear Jesus.","They listened all day, and they got hungry.","A boy had five loaves of bread and two fish.","He gave his lunch to Jesus.","Jesus thanked God for the food.","Then everyone ate until they were full!","There were even leftovers."],
+    qs:[["What did the boy have?","five loaves and two fish","pizza and cake","two apples"],
+        ["Why was the crowd hungry?","They listened all day.","They ran a race.","They forgot lunch at home."],
+        ["What did the boy do with his lunch?","He gave it to Jesus.","He ate it all.","He threw it away."],
+        ["What did Jesus do before they ate?","He thanked God.","He went fishing.","He went to sleep."],
+        ["What is the lesson?","Sharing what we have can help many people.","Fish are slimy.","Never eat bread."]]},
+  { title:"Keep Trying!", e:"🏎️",
+    text:["Hudson and Ashley built a race track in the living room.","They raced a red car and a blue car.","Zoom! The red car flew off the track.","Crash! The track fell apart.","Hudson felt sad.","Ashley said, \"Let's build it again!\"","They tried again, and this time the track was even better."],
+    qs:[["Where did they build the race track?","in the living room","at the lake","in the car"],
+        ["What happened to the red car?","It flew off the track.","It won a trophy.","It turned green."],
+        ["How did Hudson feel when the track fell?","sad","happy","sleepy"],
+        ["What did Ashley say?","Let's build it again!","Let's go to bed!","Let's eat!"],
+        ["What is the lesson?","Don't give up. Keep trying!","Cars are red.","Tracks are bad."]]},
+  { title:"All About Fish", e:"🐠", info:true,
+    text:["Fish live in water.","They use gills to breathe.","Fish have fins to help them swim.","Some fish are tiny, and some fish are huge.","Many people love to catch fish!"],
+    qs:[["What is this story MOSTLY about?","fish","boats","birds"],
+        ["What do fish use to breathe?","gills","noses","fins"],
+        ["What helps fish swim?","fins","wings","legs"],
+        ["Where do fish live?","in water","in trees","in the sand"],
+        ["Is this a made-up story or a true facts book?","true facts","made-up story","a song"]]},
+  { title:"All About Monster Trucks", e:"🛞", info:true,
+    text:["Monster trucks are giant trucks.","They have huge tires.","Some tires are taller than a grown-up!","Monster trucks jump and crush cars at shows.","Drivers wear helmets to stay safe."],
+    qs:[["What is this MOSTLY about?","monster trucks","race cars","airplanes"],
+        ["What is taller than a grown-up?","the tires","the drivers","the helmets"],
+        ["Why do drivers wear helmets?","to stay safe","to look funny","to keep warm"],
+        ["What do monster trucks do at shows?","jump and crush cars","fly","swim"]]}
+];
+
+const WORDS=[ /* context clue sentence, word, right meaning, wrong, wrong */
+  ["The monster truck was enormous. It was as big as a house!","enormous","very big","very small","very fast"],
+  ["Hudson was thrilled when he caught a fish. He jumped and cheered!","thrilled","very happy","very sad","very sleepy"],
+  ["The race car was speedy. It zoomed past all the other cars.","speedy","fast","slow","dirty"],
+  ["The lake was calm. There were no waves at all.","calm","still and quiet","wild and loud","hot"],
+  ["Jude was exhausted after the long hike. Jude fell asleep right away.","exhausted","very tired","very hungry","very silly"],
+  ["Ellie was frightened by the thunder. She hid under a blanket.","frightened","scared","brave","bored"],
+  ["The minnow was tiny. Hudson could hold it with two fingers.","tiny","very small","very big","very loud"],
+  ["The hero was brave. The hero was not afraid to help.","brave","not afraid","scared","tired"],
+  ["The truck tires were muddy. They were covered in brown dirt and water.","muddy","covered in mud","clean","flat"],
+  ["Jesus showed compassion. He cared about the hungry people and fed them.","compassion","caring and kindness","anger","speed"],
+  ["Anna was famished. Her tummy growled for lunch.","famished","very hungry","very full","very cold"],
+  ["The fishing line was tangled. It was twisted up in knots.","tangled","twisted up","straight","broken"]
+];
+const OPPOSITES=[["fast","slow"],["big","little"],["hot","cold"],["up","down"],["happy","sad"],["wet","dry"],["loud","quiet"],["open","closed"],["full","empty"],["day","night"],["win","lose"],["first","last"]];
+
+const SENTENCES=[
+  A=>`${A} and Hudson went fishing.`, A=>`Can ${A} drive the race car?`, ()=>`The monster truck is so loud!`,
+  ()=>`Hudson prays before dinner.`, ()=>`We go to church on Sunday.`, A=>`Did ${A} catch a fish?`,
+  A=>`${A} has a red truck.`, ()=>`Jesus loves the little children.`, A=>`Look out, ${A}!`
+];
+function breakIt(s){
+  const out=new Set();
+  out.add(s[0].toLowerCase()+s.slice(1));                    /* no capital at start */
+  out.add(s.slice(0,-1));                                     /* no end mark */
+  const end=s.slice(-1); out.add(s.slice(0,-1)+(end==="?"?".":"?"));  /* wrong end mark */
+  const m=s.slice(1).match(/\b(Hudson|Jesus|Sunday|[A-Z][a-z]+)\b/);             /* lowercase a name */
+  if(m) out.add(s[0]+s.slice(1).replace(m[0],m[0].toLowerCase()));
+  out.delete(s);
+  return [...out];
+}
+
+startDashboard({
+  page:"stories", title:"Story Adventures", icon:"📖", runner:"📖",
+  confetti:["📖","⭐","✝️","🐟","🛻"],
+  intro:"Story time, Hudson! Read along, listen, and answer questions like a super reader.",
+  activities:[
+    { title:"Story Time", icon:"📚", desc:"Fishing, trucks, heroes & Bible stories", std:"ELA.1.R.1.1 · R.1.2",
+      gen(){
+        const st=pick(STORIES.filter(s=>!s.info)), [q,a,...wrong]=pick(st.qs);
+        const all=st.text.join(" ");
+        return { q, visual:`<div class="story"><h3>${st.e} ${st.title}</h3>${st.text.map(esc).join(" ")}
+            <br><button class="btn say-btn" data-say="${esc(st.title+". "+all)}">🔊 Read me the story</button></div>`,
+          choices:shuffle([a,...wrong]), answer:a, wide:true, small:true, hint:"Tap 🔊 to hear the story again and listen for the answer." };
+      }},
+    { title:"Fact Finder", icon:"🔎", desc:"True facts books & main idea", std:"ELA.1.R.2.2",
+      gen(){
+        const st=pick(STORIES.filter(s=>s.info)), [q,a,...wrong]=pick(st.qs);
+        return { q, visual:`<div class="story"><h3>${st.e} ${st.title}</h3>${st.text.map(esc).join(" ")}
+            <br><button class="btn say-btn" data-say="${esc(st.title+". "+st.text.join(" "))}">🔊 Read it to me</button></div>`,
+          choices:shuffle([a,...wrong]), answer:a, wide:true, small:true, hint:"The main idea is what MOST of the sentences talk about." };
+      }},
+    { title:"Word Detective", icon:"🕵️", desc:"Figure out new words", std:"ELA.1.V.1.3 · R.3.1",
+      gen(){
+        if(Math.random()<0.3){ const [w,o]=pick(OPPOSITES), flip=Math.random()<0.5, x=flip?o:w, y=flip?w:o;
+          const others=shuffle(OPPOSITES.flat().filter(z=>z!==x&&z!==y)).slice(0,2);
+          return { q:`What is the OPPOSITE of “${x}”?`, choices:shuffle([y,...others]), answer:y, hint:"Opposite means totally different, like up and down." }; }
+        const [s,w,a,...wrong]=pick(WORDS);
+        return { q:`What does “${w}” mean?`, say:`${s} What does ${w} mean?`,
+          visual:`<div class="story sentence">${esc(s).replace(w,`<b style="color:var(--accent)">${w}</b>`)}</div>`,
+          choices:shuffle([a,...wrong]), answer:a, wide:true, small:true, hint:"Read the sentence after it. It gives you a clue!" };
+      }},
+    { title:"Sentence Fixer", icon:"🔧", desc:"Capitals and end marks", std:"ELA.1.C.3.1",
+      gen(){
+        const [A]=people(1);
+        if(Math.random()<0.35){
+          const s=pick(SENTENCES.filter(f=>f("Jude").slice(-1)!=="!"))(A===KID?"Jude":A), mark=s.slice(-1);
+          return { q:"Which mark goes at the end?", say:`${s.slice(0,-1)}. Which mark goes at the end? A period or a question mark?`,
+            visual:`<div class="story sentence">${esc(s.slice(0,-1))}<span class="box">?</span></div>`,
+            choices:[".","?"], answer:mark,
+            show:c=>`${c} <span style="font-size:16px">${c==="."?"telling":"asking"}</span>`,
+            hint:"Is it telling something or asking something?" };
+        }
+        const s=pick(SENTENCES)(A===KID?"Jude":A), bad=shuffle(breakIt(s)).slice(0,2);
+        return { q:"Which sentence is written the RIGHT way?", say:"Which sentence is written the right way? Check for capital letters and an end mark.",
+          choices:shuffle([s,...bad]), answer:s, wide:true, small:true,
+          hint:"Sentences start with a capital letter. Names get capitals too. Sentences end with . ? or !" };
+      }}
+  ]
+});
+</script>
+</body>
+</html>
