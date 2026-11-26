@@ -1,19 +1,31 @@
-/* Hudson's Learning HQ — shared code used by every dashboard */
+/* Hudson's Learning HQ — shared code used by every page.
+   (art.js must be loaded before this file.) */
 
 const KID = "Hudson";
 const FAMILY = ["Jude","Ellie","Ashley","Danny","Sheri","Tom","Alaina","Jenny","Megan","Laura","Anna","John",
   "Jimmy","Sammy","Maddie","Lilly","Jo","Haley","Marla","Tanner","Tyler","Herbie","Ryan"];
 
-/* Prizes Hudson unlocks: one for every 10 stars */
-const REWARDS = ["🚗","🏎️","🛻","🎣","🚙","🦸","🚚","🐟","🚓","🚒","🦈","🚜","🐠","🏁","🚀","🐋","🏆","🦸‍♂️","👑","💎"];
+/* Garage prizes: one for every 10 stars */
+const REWARDS = [
+  {a:"car",  c:"#e8443a", n:"Red Racer"},        {a:"truck",c:"#1c7ed6", n:"Blue Crusher"},
+  {a:"fish", c:"#3fa34d", n:"Big Bass"},         {a:"hero", c:"#e03131", n:"Red Hero"},
+  {a:"boat", c:"#f76707", n:"Orange Fishing Boat"},{a:"truck",c:"#2f9e44",n:"Green Monster"},
+  {a:"car",  c:"#f59f00", n:"Gold Speedster"},   {a:"fish", c:"#f59f00", n:"Sunfish"},
+  {a:"hero", c:"#1971c2", n:"Blue Hero"},        {a:"truck",c:"#7048e8", n:"Purple Smasher"},
+  {a:"car",  c:"#12b886", n:"Teal Turbo"},       {a:"boat", c:"#1c7ed6", n:"Blue Bass Boat"},
+  {a:"fish", c:"#1971c2", n:"Blue Marlin"},      {a:"hero", c:"#2f9e44", n:"Green Hero"},
+  {a:"truck",c:"#1d2a44", n:"Midnight Monster"}, {a:"car",  c:"#d6336c", n:"Pink Lightning"},
+  {a:"hero", c:"#f59f00", n:"Yellow Hero"},      {a:"boat", c:"#e03131", n:"Red Speedboat"},
+  {a:"truck",c:"#f59f00", n:"Golden Champion"},  {a:"trophy",c:null,   n:"Champion Trophy"}
+];
 
 const PAGES = {
-  numbers:{title:"Number Racers",   icon:"🏎️", file:"math-numbers.html"},
-  addsub: {title:"Monster Truck Math",icon:"🛻", file:"math-addsub.html"},
-  time:   {title:"Fishing Trip: Time, Money & Measuring",icon:"🎣", file:"math-time-money.html"},
-  shapes: {title:"Hero Shapes & Graphs",icon:"🦸", file:"math-shapes-data.html"},
-  phonics:{title:"Sound Squad Phonics",icon:"🔤", file:"reading-phonics.html"},
-  stories:{title:"Story Adventures", icon:"📖", file:"reading-stories.html"}
+  numbers:{title:"Number Racers",   art:"car",   color:"#ff5a36", file:"math-numbers.html",   blurb:"Count to 120, tens & ones, compare numbers"},
+  addsub: {title:"Monster Truck Math",art:"truck",color:"#2f9e44",file:"math-addsub.html",    blurb:"Add & subtract, family word problems"},
+  time:   {title:"Fishing Trip",    art:"boat",  color:"#1c7ed6", file:"math-time-money.html",blurb:"Clocks, coins & measuring"},
+  shapes: {title:"Hero Shapes & Graphs",art:"hero",color:"#d6336c",file:"math-shapes-data.html",blurb:"Shapes, halves & fourths, graphs"},
+  phonics:{title:"Sound Squad Phonics",art:"fish",color:"#7048e8",file:"reading-phonics.html",blurb:"Vowels, magic E, blends, sight words"},
+  stories:{title:"Story Adventures",art:"book",  color:"#e8590c", file:"reading-stories.html",blurb:"Stories, Bible stories, sentences"}
 };
 
 /* ---------- little helpers ---------- */
@@ -23,14 +35,11 @@ function shuffle(arr){ const a=[...arr]; for(let i=a.length-1;i>0;i--){const j=M
 const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const stripTags = s => String(s).replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();
 
-/* n different people; about 1 in 3 times Hudson is the star of the problem */
 function people(n){
   const p = shuffle(FAMILY).slice(0,n);
   if(Math.random()<0.35) p[0]=KID;
   return p;
 }
-
-/* answer + wrong answers that are close, all different, inside min..max */
 function makeChoices(ans, candidates, n=4, min=0, max=9999){
   const out=[ans];
   for(const c of shuffle(candidates)){
@@ -45,11 +54,7 @@ function makeChoices(ans, candidates, n=4, min=0, max=9999){
   return shuffle(out);
 }
 const numChoices = (ans,min=0,max=999) => makeChoices(ans,[ans-1,ans+1,ans-2,ans+2,ans+10,ans-10],4,min,max);
-
-/* pick the right answer + some wrong ones from a list of words */
-function wordChoices(ans, pool, n=3){
-  return shuffle([ans, ...shuffle(pool.filter(x=>x!==ans)).slice(0,n-1)]);
-}
+function wordChoices(ans, pool, n=3){ return shuffle([ans, ...shuffle(pool.filter(x=>x!==ans)).slice(0,n-1)]); }
 
 const ONES=["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"];
 const TENS=["","","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety"];
@@ -71,6 +76,15 @@ function addStar(page){
   const p=store.get("pageStars",{}); p[page]=(p[page]||0)+1; store.set("pageStars",p);
   const el=document.getElementById("starCount"); if(el) el.textContent=totalStars();
 }
+const dayKey = (d=new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+
+/* Every answered question is written to the log, which the Progress Report reads. */
+function logAnswer(rec){
+  const log=store.get("log",[]);
+  log.push(rec);
+  if(log.length>8000) log.splice(0, log.length-8000);
+  store.set("log",log);
+}
 
 /* ---------- talking ---------- */
 let VOICE=null;
@@ -91,15 +105,19 @@ function say(text){
 }
 
 /* ---------- party! ---------- */
-function confetti(emojis=["⭐","🎉","🏁","🐟","🚗","✨"]){
-  for(let i=0;i<34;i++){
-    const s=document.createElement("span");
-    s.className="confetti"; s.textContent=pick(emojis);
+function confetti(){
+  const colors=["#ff5a36","#ffc83d","#1c7ed6","#2f9e44","#7048e8","#f06595"];
+  for(let i=0;i<60;i++){
+    const s=document.createElement("div");
+    const isStar=i%6===0;
+    s.className="confetti";
+    if(isStar) s.innerHTML=art("star",null,"","width:34px");
+    else { s.style.background=pick(colors); s.style.width=rand(8,14)+"px"; s.style.height=rand(14,22)+"px"; s.style.borderRadius="3px"; }
     s.style.left=Math.random()*100+"vw";
-    s.style.animationDuration=(1.8+Math.random()*1.8)+"s";
-    s.style.animationDelay=(Math.random()*0.5)+"s";
+    s.style.animationDuration=(2+Math.random()*2)+"s";
+    s.style.animationDelay=(Math.random()*0.6)+"s";
     document.body.appendChild(s);
-    setTimeout(()=>s.remove(),4500);
+    setTimeout(()=>s.remove(),5000);
   }
 }
 
@@ -107,12 +125,12 @@ const CHEERS=["Awesome, Hudson!","You did it!","Super hero brain!","Turbo fast!"
   "You crushed it like a monster truck!","Reel-y good!","Way to go!","Hudson, you rock!","Boom! Nailed it!"];
 const TRY_AGAIN=["Almost! Try again.","Oops! Give it another try.","Keep going, Hudson! Try again.","Not quite. You can do it!"];
 
-/* ---------- top bar (used on every page) ---------- */
-function topBar(title, showHome=true){
+/* ---------- top bar ---------- */
+function topBar(title, isHome=false){
   return `<header class="topbar">
-    ${showHome?`<a class="home" href="index.html">🏠 Home</a>`:`<button class="sound" id="soundBtn"></button>`}
+    ${isHome?`<button class="pillbtn" id="soundBtn"></button>`:`<a class="pillbtn" href="index.html">⬅ Home</a>`}
     <h1>${title}</h1>
-    <div class="starbadge">⭐ <span id="starCount">${totalStars()}</span></div>
+    <div class="starbadge">${art("star",null,"","width:28px")}<span id="starCount">${totalStars()}</span></div>
   </header>`;
 }
 function bindSound(){
@@ -120,32 +138,33 @@ function bindSound(){
   const paint=()=>b.textContent=soundOn()?"🔊 Talking ON":"🔇 Talking OFF";
   paint(); b.onclick=()=>{ store.set("sound",!soundOn()); paint(); if(soundOn()) say("Hi Hudson! I will read to you."); };
 }
+function bindSayButtons(){
+  document.querySelectorAll(".say-btn").forEach(b=>b.onclick=e=>{ e.stopPropagation(); say(b.dataset.say); });
+}
 
 /* ======================================================================
-   The game engine.
-   Each dashboard calls startDashboard({...}) with a list of activities.
-   Each activity has gen(), which makes ONE question:
-     { q: "question text (can include html)",
-       say: "what to read out loud (optional)",
-       visual: "html picture (optional)",
-       choices: [...], answer: ..., show: c => html (optional),
-       wide: true (optional bigger buttons), hint: "shown after a wrong try" }
+   The game engine. Each dashboard calls startDashboard({...}).
+   An activity's gen() makes ONE question:
+     { q, say, visual, choices, answer, show(c), label(c), wide, small, hint }
    ====================================================================== */
 function startDashboard(cfg){
   window.__cfg = cfg;
-  document.body.insertAdjacentHTML("afterbegin", topBar(`${cfg.icon} ${cfg.title}`));
+  const P = PAGES[cfg.page];
+  document.body.insertAdjacentHTML("afterbegin", topBar(P.title));
   const app=document.getElementById("app");
   const ROUND = cfg.roundLength || 10;
 
   function showMenu(){
     const ps=store.get("pageStars",{})[cfg.page]||0;
     app.innerHTML=`
-      <section class="intro"><div class="big-icon">${cfg.icon}</div>
-        <div><p>${cfg.intro}</p><p class="card-stars">⭐ ${ps} stars earned here</p></div>
-        <button class="btn say-btn" data-say="${esc(stripTags(cfg.intro))}">🔊</button></section>
+      <section class="banner">${scene(cfg.page)}
+        <div class="banner-text"><p>${cfg.intro}</p>
+          <div class="banner-row"><button class="btn say-btn" data-say="${esc(stripTags(cfg.intro))}">🔊 Read to me</button>
+          <span class="mini-stars">${art("star",null,"","width:24px")} ${ps} stars here</span></div></div>
+      </section>
       <div class="grid">${cfg.activities.map((a,i)=>`
-        <button class="card" data-i="${i}">
-          <span class="card-icon">${a.icon}</span>
+        <button class="card" data-i="${i}" style="--c:${P.color}">
+          <span class="card-art">${String(a.icon).startsWith("<")?a.icon:icon(a.icon, a.iconColor || P.color, "card-icon")}</span>
           <span class="card-title">${a.title}</span>
           <span class="card-desc">${a.desc}</span>
           <span class="std">${a.std}</span>
@@ -157,21 +176,23 @@ function startDashboard(cfg){
 
   function startRound(idx){
     const act=cfg.activities[idx];
-    let n=0, stars=0, firstTry=true, busy=false;
+    let n=0, stars=0, tries=0, picked=[], started=0, busy=false;
     const startTotal=totalStars();
     say(`${act.title}! Let's go!`);
     setTimeout(next, 900);
 
-    function next(){ if(n>=ROUND) return finish(); firstTry=true; busy=false; render(act.gen()); }
+    function next(){ if(n>=ROUND) return finish(); tries=0; picked=[]; busy=false; started=Date.now(); render(act.gen()); }
 
     function render(q){
       const show = q.show || (c=>esc(c));
+      const label = q.label || (c=>String(c));
       app.innerHTML=`
         <div class="round-top">
-          <button class="btn back">⬅</button>
-          <div class="track"><div class="road"></div>
-            <span class="runner" style="left:${4+n/ROUND*80}%">${cfg.runner||"🏎️"}</span><span class="flag">🏁</span></div>
-          <div class="round-stars">⭐ ${stars}</div>
+          <button class="btn back" aria-label="Back">⬅</button>
+          <div class="track"><div class="lane"></div>
+            <span class="runner" style="left:${2+n/ROUND*78}%">${art(cfg.runner||"car", cfg.runnerColor||P.color)}</span>
+            <span class="finish-flag">${art("flag")}</span></div>
+          <div class="round-stars">${art("star",null,"","width:26px")} <b>${stars}</b></div>
         </div>
         <div class="qcard">
           <div class="qtext"><span>${q.q}</span><button class="btn speak" title="Read it to me">🔊</button></div>
@@ -183,15 +204,20 @@ function startDashboard(cfg){
         </div>`;
       const spoken = q.say || stripTags(q.q);
       app.querySelector(".speak").onclick=()=>say(spoken);
-      app.querySelector(".back").onclick=()=>{ speechSynthesis && speechSynthesis.cancel(); showMenu(); };
+      app.querySelector(".back").onclick=()=>{ if(window.speechSynthesis) speechSynthesis.cancel(); showMenu(); };
       bindSayButtons();
       say(spoken);
       const fb=app.querySelector(".feedback");
       app.querySelectorAll(".choice").forEach(btn=>btn.onclick=()=>{
         if(busy) return;
         const c=q.choices[+btn.dataset.i];
+        tries++;
         if(String(c)===String(q.answer)){
           busy=true;
+          const firstTry = tries===1;
+          logAnswer({ t:Date.now(), d:dayKey(), p:cfg.page, a:act.title, s:act.std,
+            q:(q.logQ||stripTags(q.q)).slice(0,160), ans:label(q.answer), ok:firstTry, tries, wrong:picked,
+            ms:Math.min(Date.now()-started, 180000) });
           btn.classList.add("right");
           app.querySelectorAll(".choice").forEach(b=>b.disabled=true);
           if(firstTry){ stars++; addStar(cfg.page); }
@@ -199,11 +225,11 @@ function startDashboard(cfg){
           fb.className="feedback good"; fb.textContent=(firstTry?"⭐ ":"✅ ")+cheer;
           say(cheer);
           n++;
-          app.querySelector(".runner").style.left=(4+n/ROUND*80)+"%";
-          app.querySelector(".round-stars").textContent="⭐ "+stars;
+          app.querySelector(".runner").style.left=(2+n/ROUND*78)+"%";
+          app.querySelector(".round-stars b").textContent=stars;
           setTimeout(next, 1700);
         } else {
-          firstTry=false;
+          picked.push(label(c));
           btn.classList.add("wrong"); btn.disabled=true;
           const t=pick(TRY_AGAIN);
           fb.className="feedback bad"; fb.textContent=t+(q.hint?" 💡 "+q.hint:"");
@@ -217,34 +243,25 @@ function startDashboard(cfg){
       const newPrizes = REWARDS.slice(before, Math.min(after, REWARDS.length));
       app.innerHTML=`
         <div class="finish">
-          <div class="trophy">🏆</div>
+          ${art("trophy",null,"trophy")}
           <h2>Round done, Hudson!</h2>
-          <p style="font-size:28px">You earned <b>${stars}</b> ⭐ out of ${ROUND}!</p>
-          ${newPrizes.length?`<div class="unlock">🎁 NEW PRIZE in your garage: ${newPrizes.join(" ")}</div>`:
-            `<p>${10-totalStars()%10} more stars until your next garage prize! 🚗</p>`}
+          <p class="big">You earned <b>${stars}</b> stars out of ${ROUND}!</p>
+          <div class="star-row">${Array.from({length:ROUND},(_,k)=>art("star",k<stars?null:"#dee2e6","","width:34px")).join("")}</div>
+          ${newPrizes.length?`<div class="unlock"><div>🎁 NEW PRIZE for your garage!</div>
+              <div class="unlock-art">${newPrizes.map(r=>`<div>${art(r.a,r.c,"","width:150px")}<b>${r.n}</b></div>`).join("")}</div></div>`:
+            `<p>${10-totalStars()%10} more stars until your next garage prize!</p>`}
           <div class="row">
             <button class="btn primary again">🔁 Play again</button>
             <button class="btn menu">🎮 Pick a game</button>
-            <a class="btn" href="index.html" style="text-decoration:none">🏠 Home</a>
+            <a class="btn" href="index.html">🏠 Home</a>
           </div>
         </div>`;
-      confetti(cfg.confetti);
-      say(`Round done! You earned ${stars} stars!`+(newPrizes.length?" And you unlocked a new prize in your garage!":""));
+      confetti();
+      say(`Round done! You earned ${stars} stars!`+(newPrizes.length?` And you won the ${newPrizes.map(r=>r.n).join(" and ")} for your garage!`:""));
       app.querySelector(".again").onclick=()=>startRound(idx);
       app.querySelector(".menu").onclick=showMenu;
     }
   }
 
   showMenu();
-}
-
-/* Any button with class "say-btn" and data-say="..." reads that text out loud */
-function bindSayButtons(){
-  document.querySelectorAll(".say-btn").forEach(b=>b.onclick=e=>{ e.stopPropagation(); say(b.dataset.say); });
-}
-
-/* Emoji picture helper: shows n copies of an emoji (crossed = how many are crossed out) */
-function emojiRow(emoji, n, crossed=0){
-  let h=""; for(let i=0;i<n;i++) h+=`<span class="${i>=n-crossed?"x":""}">${emoji}</span>`;
-  return `<div class="emojis">${h}</div>`;
 }

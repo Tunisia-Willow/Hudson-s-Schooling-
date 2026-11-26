@@ -13,6 +13,8 @@ A 1st grade practice website for Hudson, built on Florida's B.E.S.T. Standards (
 | `math-shapes-data.html` | 🦸 Hero Shapes & Graphs: shapes, halves and fourths, graphs |
 | `reading-phonics.html` | 🔤 Sound Squad Phonics: vowels, magic E, blends, sight words, rhymes |
 | `reading-stories.html` | 📖 Story Adventures: stories, Bible stories, vocabulary, sentences |
+| `report.html` | 📊 Progress Report for grown-ups (printable) |
+| `art.js` | All the drawings (vector art, sharp on any screen) |
 | `common.js` | Shared code: the game engine, read-aloud voice, stars, family names |
 | `style.css` | Colors and layout |
 

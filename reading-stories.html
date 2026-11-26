@@ -8,11 +8,12 @@
 </head>
 <body class="theme-stories">
 <main id="app"></main>
+<script src="art.js"></script>
 <script src="common.js"></script>
 <script>
 /* Each story: title, emoji, sentences, and questions [question, right answer, wrong, wrong] */
 const STORIES=[
-  { title:"The Big Catch", e:"🎣",
+  { title:"The Big Catch", e:"fish",
     text:["Hudson and Tom went fishing at the lake.","They got up early when the sun came up.","Tom put a worm on the hook.","Hudson waited and waited.","Then Hudson felt a big tug!","He reeled in a huge bass.","Hudson smiled and let the fish swim home."],
     qs:[["Who went fishing?","Hudson and Tom","Hudson and Ellie","Jude and Tom"],
         ["Where did they go fishing?","at the lake","at the beach","at the store"],
@@ -20,49 +21,49 @@ const STORIES=[
         ["What happened after Hudson waited?","He felt a big tug.","He went home.","He fell asleep."],
         ["What did Hudson catch?","a bass","a shark","a boot"],
         ["What did Hudson do at the end?","He let the fish swim home.","He ate the fish.","He threw his pole."]]},
-  { title:"Monster Truck Show", e:"🛻",
+  { title:"Monster Truck Show", e:"truck",
     text:["Hudson and Danny went to the monster truck show.","The trucks were loud and huge.","A green truck jumped over six cars!","Then it did a big backflip.","Everyone cheered.","Hudson covered his ears and smiled."],
     qs:[["Where did Hudson and Danny go?","to a monster truck show","to the lake","to school"],
         ["What color was the truck that jumped?","green","red","blue"],
         ["How many cars did the truck jump over?","six","two","ten"],
         ["What did the truck do after the jump?","a big backflip","a nap","a car wash"],
         ["Why did Hudson cover his ears?","The trucks were loud.","He was cold.","He was sad."]]},
-  { title:"The Hero Team", e:"🦸",
+  { title:"The Hero Team", e:"hero",
     text:["Hudson, Jude, and Ellie made a hero team.","Hudson wore red. Jude wore blue. Ellie wore yellow.","One day they heard a little meow.","A kitten was stuck in a tree!","Hudson held the ladder. Jude climbed up. Ellie held out a blanket.","The kitten was safe!","The heroes learned that teamwork makes them strong."],
     qs:[["Who was on the hero team?","Hudson, Jude, and Ellie","Hudson, Tom, and Anna","Ellie and Ryan"],
         ["What color did Hudson wear?","red","blue","green"],
         ["What was the problem?","A kitten was stuck in a tree.","The truck was broken.","It was raining."],
         ["How did they save the kitten?","They worked together.","They called a dog.","They went home."],
         ["What is the lesson of the story?","Working together makes us strong.","Kittens like trees.","Red is the best color."]]},
-  { title:"Jesus Calms the Storm", e:"⛵",
+  { title:"Jesus Calms the Storm", e:"boat", ec:"#8a5522",
     text:["Jesus and his friends got into a boat.","Jesus fell asleep.","A big storm came.","The wind blew and the waves were high.","His friends were scared. They woke Jesus up.","Jesus said, \"Peace, be still!\"","The wind stopped and the water was calm.","His friends were amazed."],
     qs:[["Where were Jesus and his friends?","in a boat","in a house","on a mountain"],
         ["What was Jesus doing when the storm came?","sleeping","fishing","eating"],
         ["How did his friends feel in the storm?","scared","silly","sleepy"],
         ["What happened after Jesus spoke?","The wind stopped.","The boat sank.","It snowed."],
         ["What does this story teach us?","Jesus is powerful, so we do not need to be afraid.","Boats are fun.","Storms are good."]]},
-  { title:"A Lunch to Share", e:"🍞",
+  { title:"A Lunch to Share", e:"bread",
     text:["A big crowd came to hear Jesus.","They listened all day, and they got hungry.","A boy had five loaves of bread and two fish.","He gave his lunch to Jesus.","Jesus thanked God for the food.","Then everyone ate until they were full!","There were even leftovers."],
     qs:[["What did the boy have?","five loaves and two fish","pizza and cake","two apples"],
         ["Why was the crowd hungry?","They listened all day.","They ran a race.","They forgot lunch at home."],
         ["What did the boy do with his lunch?","He gave it to Jesus.","He ate it all.","He threw it away."],
         ["What did Jesus do before they ate?","He thanked God.","He went fishing.","He went to sleep."],
         ["What is the lesson?","Sharing what we have can help many people.","Fish are slimy.","Never eat bread."]]},
-  { title:"Keep Trying!", e:"🏎️",
+  { title:"Keep Trying!", e:"car",
     text:["Hudson and Ashley built a race track in the living room.","They raced a red car and a blue car.","Zoom! The red car flew off the track.","Crash! The track fell apart.","Hudson felt sad.","Ashley said, \"Let's build it again!\"","They tried again, and this time the track was even better."],
     qs:[["Where did they build the race track?","in the living room","at the lake","in the car"],
         ["What happened to the red car?","It flew off the track.","It won a trophy.","It turned green."],
         ["How did Hudson feel when the track fell?","sad","happy","sleepy"],
         ["What did Ashley say?","Let's build it again!","Let's go to bed!","Let's eat!"],
         ["What is the lesson?","Don't give up. Keep trying!","Cars are red.","Tracks are bad."]]},
-  { title:"All About Fish", e:"🐠", info:true,
+  { title:"All About Fish", e:"fish", ec:"#1971c2", info:true,
     text:["Fish live in water.","They use gills to breathe.","Fish have fins to help them swim.","Some fish are tiny, and some fish are huge.","Many people love to catch fish!"],
     qs:[["What is this story MOSTLY about?","fish","boats","birds"],
         ["What do fish use to breathe?","gills","noses","fins"],
         ["What helps fish swim?","fins","wings","legs"],
         ["Where do fish live?","in water","in trees","in the sand"],
         ["Is this a made-up story or a true facts book?","true facts","made-up story","a song"]]},
-  { title:"All About Monster Trucks", e:"🛞", info:true,
+  { title:"All About Monster Trucks", e:"truck", ec:"#7048e8", info:true,
     text:["Monster trucks are giant trucks.","They have huge tires.","Some tires are taller than a grown-up!","Monster trucks jump and crush cars at shows.","Drivers wear helmets to stay safe."],
     qs:[["What is this MOSTLY about?","monster trucks","race cars","airplanes"],
         ["What is taller than a grown-up?","the tires","the drivers","the helmets"],
@@ -103,26 +104,25 @@ function breakIt(s){
 }
 
 startDashboard({
-  page:"stories", title:"Story Adventures", icon:"📖", runner:"📖",
-  confetti:["📖","⭐","✝️","🐟","🛻"],
+  page:"stories", runner:"car", runnerColor:"#e8590c",
   intro:"Story time, Hudson! Read along, listen, and answer questions like a super reader.",
   activities:[
-    { title:"Story Time", icon:"📚", desc:"Fishing, trucks, heroes & Bible stories", std:"ELA.1.R.1.1 · R.1.2",
+    { title:"Story Time", icon:"book", desc:"Fishing, trucks, heroes & Bible stories", std:"ELA.1.R.1.1 · R.1.2",
       gen(){
         const st=pick(STORIES.filter(s=>!s.info)), [q,a,...wrong]=pick(st.qs);
         const all=st.text.join(" ");
-        return { q, visual:`<div class="story"><h3>${st.e} ${st.title}</h3>${st.text.map(esc).join(" ")}
-            <br><button class="btn say-btn" data-say="${esc(st.title+". "+all)}">🔊 Read me the story</button></div>`,
-          choices:shuffle([a,...wrong]), answer:a, wide:true, small:true, hint:"Tap 🔊 to hear the story again and listen for the answer." };
+        return { q, visual:`<div class="story"><div class="story-art">${art(st.e,st.ec)}</div><div><h3>${st.title}</h3>${st.text.map(esc).join(" ")}
+            <br><button class="btn say-btn" data-say="${esc(st.title+". "+all)}">🔊 Read me the story</button></div></div>`,
+          choices:shuffle([a,...wrong]), answer:a, wide:true, small:true, logQ:`${st.title}: ${q}`, hint:"Tap 🔊 to hear the story again and listen for the answer." };
       }},
-    { title:"Fact Finder", icon:"🔎", desc:"True facts books & main idea", std:"ELA.1.R.2.2",
+    { title:"Fact Finder", icon:"fish", iconColor:"#1971c2", desc:"True facts books & main idea", std:"ELA.1.R.2.2",
       gen(){
         const st=pick(STORIES.filter(s=>s.info)), [q,a,...wrong]=pick(st.qs);
-        return { q, visual:`<div class="story"><h3>${st.e} ${st.title}</h3>${st.text.map(esc).join(" ")}
-            <br><button class="btn say-btn" data-say="${esc(st.title+". "+st.text.join(" "))}">🔊 Read it to me</button></div>`,
-          choices:shuffle([a,...wrong]), answer:a, wide:true, small:true, hint:"The main idea is what MOST of the sentences talk about." };
+        return { q, visual:`<div class="story"><div class="story-art">${art(st.e,st.ec)}</div><div><h3>${st.title}</h3>${st.text.map(esc).join(" ")}
+            <br><button class="btn say-btn" data-say="${esc(st.title+". "+st.text.join(" "))}">🔊 Read it to me</button></div></div>`,
+          choices:shuffle([a,...wrong]), answer:a, wide:true, small:true, logQ:`${st.title}: ${q}`, hint:"The main idea is what MOST of the sentences talk about." };
       }},
-    { title:"Word Detective", icon:"🕵️", desc:"Figure out new words", std:"ELA.1.V.1.3 · R.3.1",
+    { title:"Word Detective", icon:"star", desc:"Figure out new words", std:"ELA.1.V.1.3 · R.3.1",
       gen(){
         if(Math.random()<0.3){ const [w,o]=pick(OPPOSITES), flip=Math.random()<0.5, x=flip?o:w, y=flip?w:o;
           const others=shuffle(OPPOSITES.flat().filter(z=>z!==x&&z!==y)).slice(0,2);
@@ -132,7 +132,7 @@ startDashboard({
           visual:`<div class="story sentence">${esc(s).replace(w,`<b style="color:var(--accent)">${w}</b>`)}</div>`,
           choices:shuffle([a,...wrong]), answer:a, wide:true, small:true, hint:"Read the sentence after it. It gives you a clue!" };
       }},
-    { title:"Sentence Fixer", icon:"🔧", desc:"Capitals and end marks", std:"ELA.1.C.3.1",
+    { title:"Sentence Fixer", icon:"truck", iconColor:"#e8590c", desc:"Capitals and end marks", std:"ELA.1.C.3.1",
       gen(){
         const [A]=people(1);
         if(Math.random()<0.35){

@@ -8,6 +8,7 @@
 </head>
 <body class="theme-phonics">
 <main id="app"></main>
+<script src="art.js"></script>
 <script src="common.js"></script>
 <script>
 const SHORT_SETS=[["hat","hit","hot","hut"],["bag","beg","big","bug"],["pan","pen","pin","pun"],["tap","tip","top"],
@@ -47,8 +48,7 @@ const ENDINGS=[
 ];
 
 startDashboard({
-  page:"phonics", title:"Sound Squad Phonics", icon:"🔤", runner:"🐟",
-  confetti:["🔤","⭐","📚","🐟","✨"],
+  page:"phonics", runner:"fish", runnerColor:"#7048e8",
   intro:"Turn up your super ears, Hudson! Listen to sounds and read words like a hero.",
   activities:[
     { title:"Super Ears", icon:"👂", desc:"Hear the word, find the word (short vowels)", std:"ELA.1.F.1.3",
@@ -61,7 +61,7 @@ startDashboard({
           choices:shuffle([w,...shuffle(set.filter(x=>x!==w)).slice(0,2)]),
           answer:w, hint:"Listen to the middle sound." };
       }},
-    { title:"Magic E", icon:"🪄", desc:"Silent e makes the vowel say its name", std:"ELA.1.F.1.3",
+    { title:"Magic E", icon:"star", desc:"Silent e makes the vowel say its name", std:"ELA.1.F.1.3",
       gen(){
         const [short,long]=pick(MAGIC_E);
         if(Math.random()<0.35){ const w=pick([short,long]);
@@ -74,7 +74,7 @@ startDashboard({
           visual:`<button class="btn say-btn" data-say="${w}">🔊 Hear it again</button>`,
           choices:shuffle([short,long,other]), answer:w, hint:"Does the vowel say its name? Then look for the magic E." };
       }},
-    { title:"Vowel Teams", icon:"🚣", desc:"ai, ee, ea, oa, oo", std:"ELA.1.F.1.3",
+    { title:"Vowel Teams", icon:"boat", iconColor:"#7048e8", desc:"ai, ee, ea, oa, oo", std:"ELA.1.F.1.3",
       gen(){
         const pair=pick(VOWEL_TEAMS), w=pair[0];
         const other=pick(VOWEL_TEAMS.filter(p=>p!==pair))[0];
@@ -82,18 +82,18 @@ startDashboard({
           visual:`<button class="btn say-btn" data-say="${w}">🔊 Hear it again</button>`,
           choices:shuffle([w,pair[1],other]), answer:w, hint:"When two vowels go walking, the first one does the talking!" };
       }},
-    { title:"Sound Starters", icon:"🚀", desc:"sh, ch, th, wh, ck & blends", std:"ELA.1.F.1.3",
+    { title:"Sound Starters", icon:"car", iconColor:"#12b886", desc:"sh, ch, th, wh, ck & blends", std:"ELA.1.F.1.3",
       gen(){
         const [e,w,snd,where]=pick(STARTERS);
         const pool=DIGRAPHS.includes(snd)?DIGRAPHS:BLENDS;
         const shown=where==="start"?`<span class="box">__</span>${w.slice(2)}`:`${w.slice(0,-2)}<span class="box">__</span>`;
         return { q:`What sound do you hear at the ${where==="start"?"beginning":"end"} of “${w}”?`,
           say:`${w}. What sound do you hear at the ${where==="start"?"beginning":"end"} of ${w}?`,
-          visual:`<div style="text-align:center"><div class="bigemoji">${e}</div><div class="eq">${shown}</div></div>`,
+          visual:`<div style="text-align:center"><div class="bigemoji emoji">${e}</div><div class="eq">${shown}</div></div>`,
           choices:wordChoices(snd,pool.filter(x=>!(where==="end"&&x==="wh")),3), answer:snd,
           hint:`Say it slowly: ${w}.` };
       }},
-    { title:"Rhyme Time", icon:"🎵", desc:"Find the rhyming word", std:"ELA.1.F.1.2",
+    { title:"Rhyme Time", icon:"note", desc:"Find the rhyming word", std:"ELA.1.F.1.2",
       gen(){
         const fam=pick(RHYMES), [w,r]=shuffle(fam);
         const others=shuffle(RHYMES.filter(f=>f!==fam)).slice(0,2).map(f=>pick(f));
@@ -101,14 +101,14 @@ startDashboard({
         return { q:`Which word rhymes with “${w}”?`, say:`Which word rhymes with ${w}? ${choices.join(", ")}.`,
           choices, answer:r, hint:"Rhyming words sound the same at the end, like truck and duck." };
       }},
-    { title:"Sight Word Speedway", icon:"🏎️", desc:"Words to know by sight", std:"ELA.1.F.1.3",
+    { title:"Sight Word Speedway", icon:"car", desc:"Words to know by sight", std:"ELA.1.F.1.3",
       gen(){
         const w=pick(SIGHT), choices=shuffle([w,...shuffle([...new Set(SIGHT)].filter(x=>x!==w)).slice(0,3)]);
         return { q:"Find the word you hear!", say:`Find the word: ${w}.`,
           visual:`<button class="btn say-btn" data-say="${w}">🔊 Hear it again</button>`,
           choices, answer:w, hint:"Look at the first letter." };
       }},
-    { title:"Word Endings", icon:"🧩", desc:"-s, -ed, -ing", std:"ELA.1.F.1.3",
+    { title:"Word Endings", icon:"book", desc:"-s, -ed, -ing", std:"ELA.1.F.1.3",
       gen(){
         const [A]=people(1), p=pick(ENDINGS)(A);
         return { q:"Which word finishes the sentence?", say:p.s,

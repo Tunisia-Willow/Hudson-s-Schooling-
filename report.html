@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Progress Report | Hudson's Learning HQ</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .controls{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;background:#fff;border-radius:var(--radius);padding:16px 20px;box-shadow:var(--soft);margin-bottom:20px}
+  .controls label{display:flex;flex-direction:column;font-size:15px;gap:4px}
+  .controls input{font:inherit;font-size:18px;padding:6px 10px;border:2px solid #ced4da;border-radius:12px}
+  .controls .btn{font-size:16px;padding:8px 16px;box-shadow:0 4px 0 rgba(29,42,68,.18);border:2px solid #e9ecef}
+  .controls .btn.primary{border-color:transparent}
+  .sheet{background:#fff;border-radius:var(--radius);padding:26px 30px;box-shadow:var(--soft)}
+  .sheet h2{margin:0;font-size:34px}
+  .sheet .sub{margin:2px 0 18px;opacity:.75;font-size:18px}
+  .summary{font-size:19px;background:#f4f6fa;border-left:6px solid #1c7ed6;padding:12px 16px;border-radius:12px;margin:0 0 20px;font-weight:700}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:24px}
+  .tile{background:#f4f6fa;border-radius:18px;padding:14px 16px}
+  .tile .v{font-family:'Baloo 2',sans-serif;font-size:40px;font-weight:800;line-height:1}
+  .tile .k{font-size:14px;opacity:.75;margin-top:4px}
+  .sheet h3{font-size:24px;margin:26px 0 10px;border-bottom:3px solid #e9ecef;padding-bottom:4px}
+  table.r{width:100%;border-collapse:collapse;font-size:16px}
+  table.r th{text-align:left;font-size:13px;text-transform:uppercase;letter-spacing:.04em;opacity:.7;padding:6px 8px;border-bottom:2px solid #dee2e6}
+  table.r td{padding:8px;border-bottom:1px solid #edf0f3;vertical-align:middle}
+  table.r tr{break-inside:avoid}
+  .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .meter{display:flex;align-items:center;gap:8px;min-width:150px}
+  .meter .bar{flex:1;height:12px;background:#edf0f3;border-radius:6px;overflow:hidden}
+  .meter .bar i{display:block;height:100%;border-radius:0 4px 4px 0}
+  .meter b{width:44px;text-align:right;font-variant-numeric:tabular-nums}
+  .status{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:800;white-space:nowrap;padding:2px 10px;border-radius:999px}
+  .s-good{color:#1e6e35;background:#e6f4ea}.s-warn{color:#8a5300;background:#fff4db}.s-bad{color:#b02525;background:#fdecec}.s-none{color:#555;background:#f1f3f5}
+  .bar .s-good,.bar i.g{background:#2b9348}.bar i.w{background:#f59f00}.bar i.b{background:#e03131}.bar i.n{background:#adb5bd}
+  .page-tag{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+  .missed td:nth-child(3){color:#b02525}.missed td:nth-child(4){color:#1e6e35}
+  .empty{text-align:center;padding:40px 10px;font-size:22px}
+  .empty svg{width:120px;margin:0 auto 10px}
+  .sessions{display:flex;flex-wrap:wrap;gap:8px}
+  .sessions span{background:#f4f6fa;border-radius:999px;padding:4px 12px;font-size:16px}
+  .foot{margin-top:28px;font-size:13px;opacity:.65}
+  details.stds{margin-top:22px;font-size:15px}
+  details.stds summary{font-weight:800;cursor:pointer}
+  @media print{
+    body{background:#fff;font-size:12pt}
+    .topbar,.controls,.noprint{display:none!important}
+    main{padding:0;max-width:none}
+    .sheet{box-shadow:none;padding:0}
+    .tile,.summary{background:#f4f6fa!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .meter .bar i,.status{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    details.stds{display:block}
+    details.stds > *{display:block}
+    h3{break-after:avoid}
+  }
+</style>
+</head>
+<body class="theme-report">
+<main>
+  <div class="controls noprint">
+    <label>From <input type="date" id="from"></label>
+    <label>To <input type="date" id="to"></label>
+    <button class="btn" data-q="today">Today</button>
+    <button class="btn" data-q="yesterday">Yesterday</button>
+    <button class="btn" data-q="week">Last 7 days</button>
+    <button class="btn" data-q="all">All time</button>
+    <button class="btn primary" id="printBtn" style="margin-left:auto;background:#1d2a44">🖨️ Print report</button>
+  </div>
+  <div class="sheet" id="sheet"></div>
+</main>
+
+<script src="art.js"></script>
+<script src="common.js"></script>
+<script>
+document.body.insertAdjacentHTML("afterbegin", topBar("📊 Progress Report"));
+
+const STANDARDS = {
+  numbers:"MA.1.NSO.1.1 count to 120 by 1s & 10s · MA.1.NSO.1.2 read/write numerals · MA.1.NSO.1.3 tens & ones · MA.1.NSO.1.4 compare with > < =",
+  addsub:"MA.1.NSO.2.1 facts within 10 · MA.1.NSO.2.2 within 20 · MA.1.NSO.2.3–2.5 add/subtract 10s & 2-digit · MA.1.AR.1.1 three addends · MA.1.AR.1.2 word problems · MA.1.AR.2.2 meaning of = · MA.1.AR.2.3 missing number",
+  time:"MA.1.M.1.1 measure length · MA.1.M.2.1 time to the hour/half hour · MA.1.M.2.2 coins & values · MA.1.M.2.3 value of coins and bills",
+  shapes:"MA.1.GR.1.1 2D & 3D shapes · MA.1.GR.1.4 halves & fourths · MA.1.DP.1.1–1.2 tally charts & picture graphs",
+  phonics:"ELA.1.F.1.2 phonological awareness · ELA.1.F.1.3 decoding: digraphs, blends, CVCe, vowel teams, endings, high-frequency words",
+  stories:"ELA.1.R.1.1 story elements · ELA.1.R.1.2 lesson · ELA.1.R.2.2 main idea · ELA.1.V.1.3 context clues · ELA.1.C.3.1 capitals & end marks"
+};
+const SUBJECT = {numbers:"Math",addsub:"Math",time:"Math",shapes:"Math",phonics:"Reading",stories:"Reading"};
+const pct = (a,b) => b ? Math.round(a/b*100) : 0;
+function status(acc, n){
+  if(n<5)     return ["s-none","n","○ Too few to tell"];
+  if(acc>=90) return ["s-good","g","✔ Mastered"];
+  if(acc>=70) return ["s-warn","w","▲ Getting there"];
+  return ["s-bad","b","✖ Needs practice"];
+}
+function meter(acc,n){ const [,cls]=status(acc,n); return `<div class="meter"><div class="bar"><i class="${cls}" style="width:${acc}%"></i></div><b>${acc}%</b></div>`; }
+function mins(ms){ const m=Math.round(ms/60000); return m<1?"under 1 min":m<60?`${m} min`:`${Math.floor(m/60)} hr ${m%60} min`; }
+function prettyDate(key){ const [y,m,d]=key.split("-").map(Number); return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"}); }
+function shortTime(t){ return new Date(t).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}); }
+
+const fromEl=document.getElementById("from"), toEl=document.getElementById("to");
+function setRange(q){
+  const now=new Date(), d=n=>{const x=new Date(now); x.setDate(x.getDate()-n); return dayKey(x);};
+  if(q==="today"){ fromEl.value=toEl.value=d(0); }
+  if(q==="yesterday"){ fromEl.value=toEl.value=d(1); }
+  if(q==="week"){ fromEl.value=d(6); toEl.value=d(0); }
+  if(q==="all"){ const log=store.get("log",[]); fromEl.value=log.length?log[0].d:d(0); toEl.value=d(0); }
+  draw();
+}
+document.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>setRange(b.dataset.q));
+fromEl.onchange=toEl.onchange=draw;
+document.getElementById("printBtn").onclick=()=>window.print();
+
+function draw(){
+  let from=fromEl.value, to=toEl.value;
+  if(from>to) [from,to]=[to,from];
+  const rows=store.get("log",[]).filter(r=>r.d>=from && r.d<=to);
+  const title = from===to ? prettyDate(from) : `${prettyDate(from)} – ${prettyDate(to)}`;
+  const sheet=document.getElementById("sheet");
+
+  if(!rows.length){
+    sheet.innerHTML=`<h2>Hudson's Progress Report</h2><p class="sub">${title}</p>
+      <div class="empty">${art("truck","#adb5bd")}No practice recorded for ${from===to?"this day":"these days"} yet.<br>
+      <span style="font-size:16px;opacity:.7">Progress is saved on the device Hudson uses, so open this report on that same device.</span></div>`;
+    return;
+  }
+
+  const total=rows.length, first=rows.filter(r=>r.ok).length, acc=pct(first,total);
+  const time=rows.reduce((s,r)=>s+(r.ms||0),0);
+  const days=new Set(rows.map(r=>r.d)).size;
+
+  /* sessions: a gap of 20+ minutes starts a new one */
+  const sessions=[]; let cur=null;
+  for(const r of rows){ if(!cur || r.t-cur.end>20*60000){ cur={d:r.d,start:r.t,end:r.t,n:0}; sessions.push(cur);} cur.end=r.t; cur.n++; }
+
+  /* group by page → activity */
+  const byAct=new Map();
+  for(const r of rows){
+    const k=r.p+"|"+r.a;
+    if(!byAct.has(k)) byAct.set(k,{p:r.p,a:r.a,s:r.s,n:0,ok:0,ms:0});
+    const g=byAct.get(k); g.n++; if(r.ok) g.ok++; g.ms+=r.ms||0;
+  }
+  const order=Object.keys(PAGES);
+  const acts=[...byAct.values()].sort((x,y)=>order.indexOf(x.p)-order.indexOf(y.p) || y.n-x.n);
+  const subj={}; for(const r of rows){ const s=SUBJECT[r.p]; subj[s]=subj[s]||{n:0,ok:0}; subj[s].n++; if(r.ok) subj[s].ok++; }
+
+  const ranked=acts.filter(a=>a.n>=5).map(a=>({...a,acc:pct(a.ok,a.n)}));
+  const best=[...ranked].sort((x,y)=>y.acc-x.acc||y.n-x.n).slice(0,2).filter(a=>a.acc>=80);
+  const weak=[...ranked].sort((x,y)=>x.acc-y.acc).slice(0,2).filter(a=>a.acc<80);
+  let summary=`Hudson answered <b>${total}</b> question${total>1?"s":""} in <b>${acts.length}</b> different activit${acts.length>1?"ies":"y"}, getting <b>${acc}%</b> right on the first try, in about <b>${mins(time)}</b> of practice.`;
+  if(best.length) summary+=` Strongest: ${best.map(a=>`<b>${a.a}</b> (${a.acc}%)`).join(" and ")}.`;
+  if(weak.length) summary+=` Worth more practice: ${weak.map(a=>`<b>${a.a}</b> (${a.acc}%)`).join(" and ")}.`;
+  if(!weak.length && ranked.length) summary+=` No weak spots today. Great work!`;
+
+  const missed=rows.filter(r=>!r.ok);
+
+  sheet.innerHTML=`
+    <h2>Hudson's Progress Report</h2>
+    <p class="sub">${title} · 1st Grade · Florida B.E.S.T. Standards</p>
+    <p class="summary">${summary}</p>
+
+    <div class="tiles">
+      <div class="tile"><div class="v">${total}</div><div class="k">questions answered</div></div>
+      <div class="tile"><div class="v">${acc}%</div><div class="k">right on the first try</div></div>
+      <div class="tile"><div class="v">${first}</div><div class="k">stars earned</div></div>
+      <div class="tile"><div class="v">${mins(time)}</div><div class="k">time practicing</div></div>
+      ${days>1?`<div class="tile"><div class="v">${days}</div><div class="k">days practiced</div></div>`:""}
+    </div>
+
+    <h3>By subject</h3>
+    <table class="r"><tr><th>Subject</th><th class="num">Questions</th><th class="num">1st-try correct</th><th>Accuracy</th><th>Status</th></tr>
+      ${["Math","Reading"].filter(s=>subj[s]).map(s=>{const a=pct(subj[s].ok,subj[s].n),[c,,l]=status(a,subj[s].n);
+        return `<tr><td><b>${s}</b></td><td class="num">${subj[s].n}</td><td class="num">${subj[s].ok}</td><td>${meter(a,subj[s].n)}</td><td><span class="status ${c}">${l}</span></td></tr>`;}).join("")}
+    </table>
+
+    <h3>Topics practiced</h3>
+    <table class="r"><tr><th>Topic</th><th>Florida benchmark</th><th class="num">Qs</th><th class="num">1st try</th><th>Accuracy</th><th>Status</th></tr>
+      ${acts.map(a=>{const x=pct(a.ok,a.n),[c,,l]=status(x,a.n);
+        return `<tr><td><span class="page-tag" style="background:${PAGES[a.p].color}"></span><b>${a.a}</b><br><span style="font-size:13px;opacity:.7">${PAGES[a.p].title}</span></td>
+          <td style="font-size:14px">${a.s}</td><td class="num">${a.n}</td><td class="num">${a.ok}</td><td>${meter(x,a.n)}</td><td><span class="status ${c}">${l}</span></td></tr>`;}).join("")}
+    </table>
+    <p style="font-size:14px;opacity:.7;margin:6px 0 0">Mastered = 90%+ right on the first try · Getting there = 70–89% · Needs practice = below 70% · At least 5 questions needed to rate a topic.</p>
+
+    <h3>When he practiced</h3>
+    <div class="sessions">${sessions.map(s=>`<span>${from!==to?new Date(s.start).toLocaleDateString(undefined,{month:"short",day:"numeric"})+" · ":""}${shortTime(s.start)}–${shortTime(s.end)} · ${s.n} questions</span>`).join("")}</div>
+
+    <h3>Questions to review (${missed.length})</h3>
+    ${missed.length?`<table class="r missed"><tr><th>Topic</th><th>Question</th><th>He picked</th><th>Right answer</th></tr>
+      ${missed.slice(-40).reverse().map(r=>`<tr><td style="font-size:14px">${esc(r.a)}</td><td>${esc(r.q)}</td><td>${esc((r.wrong||[]).join(", "))}</td><td><b>${esc(r.ans)}</b></td></tr>`).join("")}
+    </table>${missed.length>40?`<p style="font-size:14px;opacity:.7">Showing the 40 most recent.</p>`:""}`
+    :`<p>Every question was right on the first try! 🎉</p>`}
+
+    <details class="stds"><summary>What each game covers (Florida B.E.S.T. Grade 1)</summary>
+      <table class="r">${Object.keys(PAGES).map(k=>`<tr><td><b>${PAGES[k].title}</b></td><td style="font-size:14px">${STANDARDS[k]}</td></tr>`).join("")}</table>
+    </details>
+
+    <p class="foot">Printed from Hudson's Learning HQ on ${new Date().toLocaleString()}.</p>
+    <p class="noprint" style="margin-top:20px"><button class="btn" id="resetBtn" style="font-size:15px">🗑️ Erase all of Hudson's progress</button></p>`;
+
+  document.getElementById("resetBtn").onclick=()=>{
+    if(confirm("Erase ALL of Hudson's stars, garage prizes and report history on this device? This can't be undone.")){
+      ["stars","pageStars","log"].forEach(k=>localStorage.removeItem("hq_"+k)); location.reload();
+    }
+  };
+}
+setRange("today");
+</script>
+</body>
+</html>
