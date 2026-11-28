@@ -3,117 +3,196 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sound Squad Phonics | Hudson's Learning HQ</title>
+<title>Word Power | Hudson's Learning HQ</title>
 <link rel="stylesheet" href="style.css">
+<link rel="apple-touch-icon" href="icon-180.png">
 </head>
 <body class="theme-phonics">
 <main id="app"></main>
 <script src="art.js"></script>
 <script src="common.js"></script>
 <script>
-const SHORT_SETS=[["hat","hit","hot","hut"],["bag","beg","big","bug"],["pan","pen","pin","pun"],["tap","tip","top"],
-  ["bad","bed","bid","bud"],["fan","fin","fun"],["cap","cop","cup"],["sack","sick","sock"],["net","nut","not"],
-  ["pat","pet","pit","pot"],["ham","hem","him","hum"],["lag","leg","log"],["dig","dog","dug"],["rat","rot","rut"],["luck","lick","lock"]];
-const VOWEL_OF=w=>w.match(/[aeiou]/)[0];
-const MAGIC_E=[["kit","kite"],["cap","cape"],["tap","tape"],["hop","hope"],["cub","cube"],["pin","pine"],["rob","robe"],["not","note"],
-  ["tub","tube"],["man","mane"],["rid","ride"],["can","cane"],["dim","dime"],["bit","bite"],["plan","plane"],["slid","slide"]];
-const VOWEL_TEAMS=[["coat","cot"],["meet","met"],["bait","bat"],["feet","fit"],["goat","got"],["seat","set"],["road","rod"],
-  ["main","man"],["boot","but"],["moon","man"],["tail","tell"],["beach","bench"],["boat","bat"],["rain","ran"],["seed","sad"]];
-const STARTERS=[ /* emoji, word, sound, where */
-  ["🚢","ship","sh","start"],["🧀","cheese","ch","start"],["🍒","cherry","ch","start"],["🦈","shark","sh","start"],["🐚","shell","sh","start"],
-  ["👍","thumb","th","start"],["🐳","whale","wh","start"],["🛞","wheel","wh","start"],["🪑","chair","ch","start"],["👕","shirt","sh","start"],
-  ["🐟","fish","sh","end"],["🦆","duck","ck","end"],["🦷","tooth","th","end"],["🔒","lock","ck","end"],["🛻","truck","ck","end"],["🧦","sock","ck","end"],
-  ["🐸","frog","fr","start"],["🌳","tree","tr","start"],["🦀","crab","cr","start"],["🚂","train","tr","start"],["⭐","star","st","start"],
-  ["🐍","snake","sn","start"],["🥁","drum","dr","start"],["🛝","slide","sl","start"],["🍇","grapes","gr","start"],["🚩","flag","fl","start"],
-  ["☁️","cloud","cl","start"],["🧱","brick","br","start"],["🫐","blueberry","bl","start"],["🕷️","spider","sp","start"]];
-const DIGRAPHS=["sh","ch","th","wh","ck"], BLENDS=["fr","tr","cr","st","sn","dr","sl","gr","fl","cl","br","bl","sp"];
-const RHYMES=[["truck","duck","luck","stuck"],["fish","dish","wish"],["car","star","jar","far"],["boat","goat","coat","float"],
-  ["hop","top","mop","stop"],["cake","lake","bake","snake"],["king","ring","sing","wing"],["bug","hug","rug","mug"],
-  ["cat","hat","bat","sat"],["pen","ten","hen","men"],["tree","bee","see","free"],["night","light","bright","kite"]];
-const SIGHT=["the","said","was","they","have","come","what","where","there","could","would","were","from","your","because",
-  "friend","again","some","many","who","when","does","very","people","water","their","one","two","know","give","live",
-  "been","any","once","every","after","under","about","other","into","down","look","here","said","want","put","pull","full"];
-const ENDINGS=[
-  A=>({s:`${A} is ___ a big fish.`,a:"catching",c:["catch","catching","catches"]}),
-  A=>({s:`Yesterday, ${A} ___ to the lake.`,a:"walked",c:["walk","walked","walking"]}),
-  A=>({s:`Last night, the monster truck ___ over five cars.`,a:"jumped",c:["jump","jumped","jumping"]}),
-  A=>({s:`Look! ${A} is ___ the race car.`,a:"pushing",c:["push","pushed","pushing"]}),
-  A=>({s:`${A} has two toy ___.`,a:"boats",c:["boat","boats","boating"]}),
-  A=>({s:`Yesterday, ${A} ___ the broken track.`,a:"fixed",c:["fix","fixed","fixing"]}),
-  A=>({s:`There are three ___ in the pond.`,a:"ducks",c:["duck","ducks","ducking"]}),
-  A=>({s:`${A} and Hudson ___ tag yesterday.`,a:"played",c:["play","played","playing"]}),
-  A=>({s:`We are ___ songs at church.`,a:"singing",c:["sing","sings","singing"]}),
-  A=>({s:`Hudson has four monster ___.`,a:"trucks",c:["truck","trucks","trucking"]}),
-  A=>({s:`${A} is ___ for a worm.`,a:"looking",c:["look","looked","looking"]})
+/* 2nd grade word study. Items with h:1 are "challenge" items (late 2nd / early 3rd grade). */
+
+const AFFIX=[ /* word, meaning, wrong, wrong */
+  {w:"unhappy",m:"not happy",x:["very happy","happy again"]},
+  {w:"redo",m:"do again",x:["not do","do before"]},
+  {w:"helpful",m:"full of help",x:["without help","help again"]},
+  {w:"fearless",m:"without fear",x:["full of fear","fear again"]},
+  {w:"rewrite",m:"write again",x:["not write","someone who writes"]},
+  {w:"painless",m:"without pain",x:["full of pain","pain again"]},
+  {w:"joyful",m:"full of joy",x:["without joy","not joy"]},
+  {w:"slowly",m:"in a slow way",x:["not slow","slow again"]},
+  {w:"teacher",m:"a person who teaches",x:["teach again","not teaching"]},
+  {w:"retell",m:"tell again",x:["not tell","a person who tells"]},
+  {w:"unsafe",m:"not safe",x:["very safe","safe again"]},
+  {w:"careless",m:"without care",x:["full of care","care again"]},
+  {w:"rebuild",m:"build again",x:["not build","a person who builds"]},
+  {w:"thankful",m:"full of thanks",x:["without thanks","thank again"]},
+  {w:"unlock",m:"open the lock",x:["lock again","lock tightly"]},
+  {w:"fisher",m:"a person who fishes",x:["fish again","not fishing"]},
+  {w:"preheat",m:"heat before",x:["heat again","not heat"],h:1},
+  {w:"dislike",m:"not like",x:["like again","like a lot"],h:1},
+  {w:"misread",m:"read wrong",x:["read again","read before"],h:1},
+  {w:"washable",m:"able to be washed",x:["washed before","not washed"],h:1},
+  {w:"unbreakable",m:"not able to be broken",x:["broken again","easy to break"],h:1},
+  {w:"preview",m:"see before",x:["see again","not see"],h:1},
+  {w:"powerless",m:"without power",x:["full of power","power again"],h:1},
+  {w:"disagree",m:"not agree",x:["agree again","agree before"],h:1}
 ];
+const CONTEXT=[ /* sentence, word, meaning, wrong, wrong */
+  {s:"The lake was murky, so Hudson could not see the fish under the dark, cloudy water.",w:"murky",m:"dark and cloudy",x:["clear and sparkly","hot and steamy"]},
+  {s:"Jude was famished after fishing all day, so he ate three sandwiches.",w:"famished",m:"very hungry",x:["very sleepy","very full"]},
+  {s:"The monster truck was gigantic. It was taller than the house!",w:"gigantic",m:"very, very big",x:["very fast","very old"]},
+  {s:"Ellie was hesitant to touch the worm. She slowly reached out, then pulled her hand back.",w:"hesitant",m:"not sure",x:["excited","angry"]},
+  {s:"The race cars zoomed around the track at a rapid speed.",w:"rapid",m:"very fast",x:["very slow","very loud"]},
+  {s:"After the storm, branches were scattered all over the yard.",w:"scattered",m:"spread all over",x:["stacked neatly","painted green"]},
+  {s:"Tom was furious when the raccoon ate all the bait. His face turned red and he stomped his feet.",w:"furious",m:"very angry",x:["very happy","very tired"]},
+  {s:"The old boat was fragile, so they handled it gently so it would not break.",w:"fragile",m:"easy to break",x:["very heavy","brand new"]},
+  {s:"The puppy was timid and hid behind Ashley's legs when it met new people.",w:"timid",m:"shy",x:["loud","hungry"]},
+  {s:"Hudson was reluctant to leave the lake. He begged to stay and fish a little longer.",w:"reluctant",m:"not wanting to",x:["happy to","in a hurry to"],h:1},
+  {s:"The hero was courageous. Even though the fire was scary, she ran in to save the puppy.",w:"courageous",m:"brave",x:["sleepy","sneaky"],h:1},
+  {s:"The crowd was ecstatic when the blue truck won. People jumped, cheered, and hugged.",w:"ecstatic",m:"extremely happy",x:["very bored","a little sad"],h:1},
+  {s:"The fish was so camouflaged against the rocks that Hudson almost couldn't find it.",w:"camouflaged",m:"blended in so it was hard to see",x:["swimming very fast","very colorful and easy to see"],h:1},
+  {s:"Tom's tackle box was cluttered, with hooks, lines, and lures piled everywhere.",w:"cluttered",m:"messy and too full",x:["empty","clean and neat"],h:1},
+  {s:"Jesus showed mercy to the man. Instead of punishing him, He forgave him.",w:"mercy",m:"kindness and forgiveness",x:["anger","a reward"],h:1},
+  {s:"The hill was so steep that the truck had to crawl slowly up the side.",w:"steep",m:"going sharply up",x:["flat and smooth","wet and muddy"],h:1}
+];
+const MULTI=[ /* sentence, word, right meaning, wrong meaning */
+  {s:"Hudson and Tom sat on the bank of the river to fish.",w:"bank",m:"the land along the side of a river",x:"a place to keep money"},
+  {s:"The bat flew out of the dark cave.",w:"bat",m:"an animal with wings",x:"a stick used to hit a ball"},
+  {s:"Ellie hit the ball with her bat.",w:"bat",m:"a stick used to hit a ball",x:"an animal with wings"},
+  {s:"Hudson's fish had shiny green scales.",w:"scales",m:"small plates that cover a fish",x:"tools that weigh things"},
+  {s:"Tom showed Hudson how to cast his line far into the lake.",w:"cast",m:"throw",x:"a hard cover for a broken arm"},
+  {s:"Jude wore a cast on his broken arm.",w:"cast",m:"a hard cover for a broken arm",x:"throw"},
+  {s:"The dog's bark woke up the baby.",w:"bark",m:"the sound a dog makes",x:"the outside of a tree"},
+  {s:"The tree's bark was rough and bumpy.",w:"bark",m:"the outside of a tree",x:"the sound a dog makes"},
+  {s:"A fly landed on Hudson's sandwich.",w:"fly",m:"a small bug with wings",x:"to move through the air"},
+  {s:"Watch the monster truck fly off the ramp!",w:"fly",m:"to move through the air",x:"a small bug with wings"},
+  {s:"The light from the sun is bright.",w:"light",m:"something that helps us see",x:"not heavy"},
+  {s:"The feather is so light it floats in the air.",w:"light",m:"not heavy",x:"something that helps us see",h:1},
+  {s:"Don't trip over the fishing poles!",w:"trip",m:"to fall over something",x:"a journey to a place",h:1},
+  {s:"We took a trip to the lake.",w:"trip",m:"a journey to a place",x:"to fall over something",h:1},
+  {s:"Hudson checked his watch to see if it was time to go.",w:"watch",m:"a small clock you wear",x:"to look at something",h:1},
+  {s:"Jo will park the truck by the boat ramp.",w:"park",m:"to stop and leave a car",x:"a place with grass and swings",h:1},
+  {s:"The fish swam to the left of the rock.",w:"left",m:"the side opposite of right",x:"went away",h:1}
+];
+const HOMOPHONES=[ /* sentence with ___, answer, choices */
+  {s:"Hudson caught ___ fish.",a:"two",c:["two","to","too"]},
+  {s:"Jude wants to go fishing ___.",a:"too",c:["two","to","too"]},
+  {s:"We drove ___ the lake.",a:"to",c:["two","to","too"]},
+  {s:"Ellie ___ the race!",a:"won",c:["won","one"]},
+  {s:"I have ___ red monster truck.",a:"one",c:["won","one"]},
+  {s:"Can you ___ the thunder?",a:"hear",c:["hear","here"]},
+  {s:"Put the bait over ___.",a:"here",c:["hear","here"]},
+  {s:"We saw big waves in the ___.",a:"sea",c:["see","sea"]},
+  {s:"Please ___ your name on the paper.",a:"write",c:["write","right"]},
+  {s:"Hudson ___ the ball to Ryan.",a:"threw",c:["threw","through"]},
+  {s:"The truck drove ___ the mud.",a:"through",c:["threw","through"],h:1},
+  {s:"A big brown ___ walked by the camp.",a:"bear",c:["bear","bare"],h:1},
+  {s:"___ going to the truck show tonight.",a:"They're",c:["They're","Their","There"],h:1},
+  {s:"The kids put on ___ helmets.",a:"their",c:["they're","their","there"],h:1},
+  {s:"The worms are over ___.",a:"there",c:["they're","their","there"],h:1},
+  {s:"Herbie's dog wagged its ___.",a:"tail",c:["tail","tale"],h:1},
+  {s:"Tom told a funny ___ about a giant fish.",a:"tale",c:["tail","tale"],h:1},
+  {s:"We will go camping next ___.",a:"week",c:["week","weak"],h:1}
+];
+const CONTRACT=[ /* words, answer */
+  ["do not","don't"],["can not","can't"],["I am","I'm"],["it is","it's"],["we will","we'll"],["they are","they're"],
+  ["you are","you're"],["did not","didn't"],["she is","she's"],["is not","isn't"],
+  ["would not","wouldn't",1],["let us","let's",1],["I have","I've",1],["should not","shouldn't",1],["we are","we're",1]
+];
+const POSSESS=[
+  {p:"The truck that belongs to Jude",a:"Jude's truck",x:["Judes truck","Judes' truck"]},
+  {p:"The fishing rod that belongs to Tom",a:"Tom's fishing rod",x:["Toms fishing rod","Toms' fishing rod"]},
+  {p:"The kitten that belongs to Ellie",a:"Ellie's kitten",x:["Ellies kitten","Ellies' kitten"]},
+  {p:"The toys that belong to the two boys",a:"the boys' toys",x:["the boy's toys","the boys toys"],h:1},
+  {p:"The bowls that belong to the three dogs",a:"the dogs' bowls",x:["the dog's bowls","the dogs bowls"],h:1}
+];
+const SYLL=[["truck",1],["fish",1],["fishing",2],["monster",2],["rocket",2],["Hudson",2],["sandwich",2],["lightning",2],
+  ["butterfly",3],["hamburger",3],["dinosaur",3],["basketball",3],["Florida",3],["banana",3],["elephant",3],["family",3],
+  ["alligator",4,1],["helicopter",4,1],["watermelon",4,1],["superhero",4,1],["caterpillar",4,1],["motorcycle",4,1],["macaroni",4,1]];
+const SOUNDS=[ /* target, same sound, wrong, wrong */
+  {t:"car",a:"farm",x:["fern","form"]},{t:"corn",a:"sport",x:["spark","spurt"]},{t:"shark",a:"yard",x:["word","short"]},
+  {t:"storm",a:"horse",x:["hurt","harp"]},{t:"rain",a:"play",x:["plan","rip"]},{t:"boat",a:"snow",x:["shop","cow"]},
+  {t:"seed",a:"team",x:["ten","tide"]},{t:"night",a:"high",x:["hit","hat"]},
+  {t:"bird",a:"fur",x:["far","for"],h:1},{t:"her",a:"turn",x:["torn","barn"],h:1},{t:"shirt",a:"hurt",x:["heart","short"],h:1},
+  {t:"cow",a:"town",x:["grow","tone"],h:1},{t:"moon",a:"flew",x:["book","flow"],h:1},{t:"snow",a:"toe",x:["now","ten"],h:1}
+];
+const SYN=[["huge","enormous"],["quick","rapid"],["happy","glad"],["tiny","little"],["angry","mad"],["shout","yell"],["start","begin"],
+  ["finish","end"],["scared","afraid"],["chilly","cold"],["smart","clever",1],["look","glance",1],["brave","bold",1],["tired","weary",1]];
+const ANT=[["noisy","quiet"],["rough","smooth"],["float","sink"],["early","late"],["full","empty"],["wet","dry"],["push","pull"],
+  ["shallow","deep",1],["ancient","new",1],["arrive","leave",1],["tidy","messy",1],["generous","selfish",1]];
 
 startDashboard({
-  page:"phonics", runner:"fish", runnerColor:"#7048e8",
-  intro:"Turn up your super ears, Hudson! Listen to sounds and read words like a hero.",
+  page:"phonics", runner:"🚀", level:"2nd grade · gets harder as you get them right ⚡",
+  intro:"Level up, Hudson! These are big-kid word puzzles: prefixes, suffixes, tricky words and word clues.",
   activities:[
-    { title:"Super Ears", icon:"👂", desc:"Hear the word, find the word (short vowels)", std:"ELA.1.F.1.3",
-      gen(){
-        const set=pick(SHORT_SETS), w=pick(set);
-        if(Math.random()<0.3) return { q:`What vowel sound do you hear in “${w}”?`, say:`What vowel sound do you hear in ${w}? ${w}.`,
-          choices:["a","e","i","o","u"], answer:VOWEL_OF(w), hint:"Say the word slowly and listen to the middle sound." };
-        return { q:"Listen! Which word do you hear?", say:`Find the word: ${w}.`,
-          visual:`<button class="btn say-btn" data-say="${w}">🔊 Hear it again</button>`,
-          choices:shuffle([w,...shuffle(set.filter(x=>x!==w)).slice(0,2)]),
-          answer:w, hint:"Listen to the middle sound." };
+    { title:"Word Parts", icon:"🧩", desc:"Prefixes (un-, re-) & suffixes (-ful, -less)", std:"ELA.2.V.1.2",
+      gen(hard){
+        const it=pickLevel(AFFIX,hard);
+        if(Math.random()<0.6) return { q:`What does “${it.w}” mean?`, say:`What does ${it.w} mean?`,
+          visual:`<div class="bigword">${it.w}</div>`, choices:shuffle([it.m,...it.x]), answer:it.m, wide:true, small:true,
+          hint:"Find the base word, then think about what the prefix or suffix adds." };
+        const others=shuffle(AFFIX.filter(a=>a!==it)).slice(0,2).map(a=>a.w);
+        return { q:`Which word means “${it.m}”?`, choices:shuffle([it.w,...others]), answer:it.w,
+          hint:"un- means not. re- means again. -ful means full of. -less means without." };
       }},
-    { title:"Magic E", icon:"star", desc:"Silent e makes the vowel say its name", std:"ELA.1.F.1.3",
-      gen(){
-        const [short,long]=pick(MAGIC_E);
-        if(Math.random()<0.35){ const w=pick([short,long]);
-          return { q:`Is the vowel long or short in “${w}”?`, say:`Is the vowel long or short in ${w}?`,
-            choices:["long","short"], answer:w.endsWith("e")?"long":"short", show:c=>c==="long"?"Long 🪄":"Short ✂️",
-            hint:"Magic E at the end makes the vowel say its name!" }; }
-        const w=pick([short,long]);
-        const other=pick(MAGIC_E.filter(p=>p[0]!==short))[w===long?1:0];
-        return { q:"Listen! Which word do you hear?", say:`Find the word: ${w}.`,
-          visual:`<button class="btn say-btn" data-say="${w}">🔊 Hear it again</button>`,
-          choices:shuffle([short,long,other]), answer:w, hint:"Does the vowel say its name? Then look for the magic E." };
+    { title:"Clue Detective", icon:"🕵️", desc:"Use clues to figure out new words", std:"ELA.2.V.1.3",
+      gen(hard){
+        const it=pickLevel(CONTEXT,hard);
+        return { q:`What does “${it.w}” mean?`, say:`${it.s} What does ${it.w} mean?`,
+          visual:`<div class="story sentence">${esc(it.s).replace(it.w,`<b style="color:var(--accent)">${it.w}</b>`)}</div>`,
+          choices:shuffle([it.m,...it.x]), answer:it.m, wide:true, small:true, logQ:`${it.w}: ${it.s}`,
+          hint:"Read the words around it. They give you a clue!" };
       }},
-    { title:"Vowel Teams", icon:"boat", iconColor:"#7048e8", desc:"ai, ee, ea, oa, oo", std:"ELA.1.F.1.3",
-      gen(){
-        const pair=pick(VOWEL_TEAMS), w=pair[0];
-        const other=pick(VOWEL_TEAMS.filter(p=>p!==pair))[0];
-        return { q:"Listen! Which word do you hear?", say:`Find the word: ${w}.`,
-          visual:`<button class="btn say-btn" data-say="${w}">🔊 Hear it again</button>`,
-          choices:shuffle([w,pair[1],other]), answer:w, hint:"When two vowels go walking, the first one does the talking!" };
+    { title:"Double Meanings", icon:"🦇", desc:"Words with more than one meaning", std:"ELA.2.V.1.3",
+      gen(hard){
+        const it=pickLevel(MULTI,hard);
+        return { q:`What does “${it.w}” mean in this sentence?`, say:`${it.s} What does ${it.w} mean in this sentence?`,
+          visual:`<div class="story sentence">${esc(it.s).replace(it.w,`<b style="color:var(--accent)">${it.w}</b>`)}</div>`,
+          choices:shuffle([it.m,it.x]), answer:it.m, wide:true, small:true, logQ:`${it.w}: ${it.s}`,
+          hint:"Both meanings are real! Which one makes sense in THIS sentence?" };
       }},
-    { title:"Sound Starters", icon:"car", iconColor:"#12b886", desc:"sh, ch, th, wh, ck & blends", std:"ELA.1.F.1.3",
-      gen(){
-        const [e,w,snd,where]=pick(STARTERS);
-        const pool=DIGRAPHS.includes(snd)?DIGRAPHS:BLENDS;
-        const shown=where==="start"?`<span class="box">__</span>${w.slice(2)}`:`${w.slice(0,-2)}<span class="box">__</span>`;
-        return { q:`What sound do you hear at the ${where==="start"?"beginning":"end"} of “${w}”?`,
-          say:`${w}. What sound do you hear at the ${where==="start"?"beginning":"end"} of ${w}?`,
-          visual:`<div style="text-align:center"><div class="bigemoji emoji">${e}</div><div class="eq">${shown}</div></div>`,
-          choices:wordChoices(snd,pool.filter(x=>!(where==="end"&&x==="wh")),3), answer:snd,
-          hint:`Say it slowly: ${w}.` };
+    { title:"Sound-Alike Words", icon:"👂", desc:"two/to/too, there/their/they're", std:"ELA.2.C.3.1",
+      gen(hard){
+        const it=pickLevel(HOMOPHONES,hard);
+        return { q:"Which word fits in the blank?", say:`${it.s} Which spelling fits?`,
+          visual:`<div class="story sentence">${esc(it.s).replace("___",'<span class="box">?</span>')}</div>`,
+          choices:shuffle(it.c), answer:it.a, logQ:it.s, hint:"These words sound the same but mean different things. Think about the meaning." };
       }},
-    { title:"Rhyme Time", icon:"note", desc:"Find the rhyming word", std:"ELA.1.F.1.2",
-      gen(){
-        const fam=pick(RHYMES), [w,r]=shuffle(fam);
-        const others=shuffle(RHYMES.filter(f=>f!==fam)).slice(0,2).map(f=>pick(f));
-        const choices=shuffle([r,...others]);
-        return { q:`Which word rhymes with “${w}”?`, say:`Which word rhymes with ${w}? ${choices.join(", ")}.`,
-          choices, answer:r, hint:"Rhyming words sound the same at the end, like truck and duck." };
+    { title:"Apostrophe Power", icon:"✏️", desc:"Contractions & who owns it", std:"ELA.2.C.3.1",
+      gen(hard){
+        if(Math.random()<0.6){
+          const pool=CONTRACT.map(c=>({w:c[0],a:c[1],h:c[2]})), it=pickLevel(pool,hard);
+          const noAp=it.a.replace("'",""), i=it.a.indexOf("'");
+          const moved=i>1?it.a.slice(0,i-1)+"'"+it.a[i-1]+it.a.slice(i+1):it.a.replace("'","")+"'";
+          return { q:`What is the short way to write “${it.w}”?`, say:`What is the contraction for ${it.w}?`,
+            choices:shuffle([...new Set([it.a,noAp,moved])]), answer:it.a, hint:"The apostrophe goes where the letters were taken out." };
+        }
+        const it=pickLevel(POSSESS,hard);
+        return { q:`Which is the right way to write: “${it.p}”?`, choices:shuffle([it.a,...it.x]), answer:it.a, wide:true, small:true,
+          hint: it.h?"When MANY things own something and the word ends in s, the apostrophe goes after the s.":"Add 's to show who owns it." };
       }},
-    { title:"Sight Word Speedway", icon:"car", desc:"Words to know by sight", std:"ELA.1.F.1.3",
-      gen(){
-        const w=pick(SIGHT), choices=shuffle([w,...shuffle([...new Set(SIGHT)].filter(x=>x!==w)).slice(0,3)]);
-        return { q:"Find the word you hear!", say:`Find the word: ${w}.`,
-          visual:`<button class="btn say-btn" data-say="${w}">🔊 Hear it again</button>`,
-          choices, answer:w, hint:"Look at the first letter." };
+    { title:"Syllable Smash", icon:"🥁", desc:"Clap the syllables & match vowel sounds", std:"ELA.2.F.1.3",
+      gen(hard){
+        if(Math.random()<0.5){
+          const pool=SYLL.map(s=>({w:s[0],n:s[1],h:s[2]})), it=pickLevel(pool,hard);
+          return { q:`How many syllables are in “${it.w}”?`, say:`How many syllables are in ${it.w}? Clap it out. ${it.w}.`,
+            visual:`<div class="bigword">${it.w}</div><button class="btn say-btn" data-say="${it.w}">🔊 Hear it</button>`,
+            choices:[1,2,3,4], answer:it.n, hint:"Put your hand under your chin. Each time your chin drops is one syllable." };
+        }
+        const it=pickLevel(SOUNDS,hard);
+        return { q:`Which word has the same vowel sound as “${it.t}”?`, say:`Which word has the same vowel sound as ${it.t}?`,
+          choices:shuffle([it.a,...it.x]), answer:it.a, hint:`Say ${it.t} slowly. Listen to the middle sound.` };
       }},
-    { title:"Word Endings", icon:"book", desc:"-s, -ed, -ing", std:"ELA.1.F.1.3",
-      gen(){
-        const [A]=people(1), p=pick(ENDINGS)(A);
-        return { q:"Which word finishes the sentence?", say:p.s,
-          visual:`<div class="story sentence">${esc(p.s).replace("___",'<span class="box">?</span>')}</div>`,
-          choices:shuffle(p.c), answer:p.a, hint:"Read the sentence with each word. Which one sounds right?" };
+    { title:"Same or Opposite", icon:"🔄", desc:"Synonyms & antonyms", std:"ELA.2.V.1.1",
+      gen(hard){
+        const same=Math.random()<0.5, list=(same?SYN:ANT).map(p=>({a:p[0],b:p[1],h:p[2]}));
+        const it=pickLevel(list,hard), flip=Math.random()<0.5, w=flip?it.b:it.a, ans=flip?it.a:it.b;
+        const others=shuffle([...SYN,...ANT].flat().filter(x=>typeof x==="string"&&x!==w&&x!==ans)).slice(0,2);
+        return { q:`Which word means the ${same?"SAME as":"OPPOSITE of"} “${w}”?`, choices:shuffle([ans,...others]), answer:ans,
+          hint: same?"Synonyms mean almost the same thing.":"Antonyms mean the opposite." };
       }}
   ]
 });

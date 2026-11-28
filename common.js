@@ -5,27 +5,26 @@ const KID = "Hudson";
 const FAMILY = ["Jude","Ellie","Ashley","Danny","Sheri","Tom","Alaina","Jenny","Megan","Laura","Anna","John",
   "Jimmy","Sammy","Maddie","Lilly","Jo","Haley","Marla","Tanner","Tyler","Herbie","Ryan"];
 
-/* Garage prizes: one for every 10 stars */
+/* Garage prizes: one for every 10 stars (prizes already won stay won) */
 const REWARDS = [
-  {a:"car",  c:"#e8443a", n:"Red Racer"},        {a:"truck",c:"#1c7ed6", n:"Blue Crusher"},
-  {a:"fish", c:"#3fa34d", n:"Big Bass"},         {a:"hero", c:"#e03131", n:"Red Hero"},
-  {a:"boat", c:"#f76707", n:"Orange Fishing Boat"},{a:"truck",c:"#2f9e44",n:"Green Monster"},
-  {a:"car",  c:"#f59f00", n:"Gold Speedster"},   {a:"fish", c:"#f59f00", n:"Sunfish"},
-  {a:"hero", c:"#1971c2", n:"Blue Hero"},        {a:"truck",c:"#7048e8", n:"Purple Smasher"},
-  {a:"car",  c:"#12b886", n:"Teal Turbo"},       {a:"boat", c:"#1c7ed6", n:"Blue Bass Boat"},
-  {a:"fish", c:"#1971c2", n:"Blue Marlin"},      {a:"hero", c:"#2f9e44", n:"Green Hero"},
-  {a:"truck",c:"#1d2a44", n:"Midnight Monster"}, {a:"car",  c:"#d6336c", n:"Pink Lightning"},
-  {a:"hero", c:"#f59f00", n:"Yellow Hero"},      {a:"boat", c:"#e03131", n:"Red Speedboat"},
-  {a:"truck",c:"#f59f00", n:"Golden Champion"},  {a:"trophy",c:null,   n:"Champion Trophy"}
+  {e:"🏎️",n:"Race Car"},      {e:"🛻",n:"Big Pickup"},     {e:"🐟",n:"Bass"},          {e:"🦸",n:"Super Hero"},
+  {e:"🚤",n:"Speedboat"},     {e:"🚓",n:"Police Car"},     {e:"🐠",n:"Sunfish"},       {e:"🚒",n:"Fire Truck"},
+  {e:"🦈",n:"Shark"},         {e:"🚜",n:"Tractor"},        {e:"🎣",n:"Golden Rod"},    {e:"🚁",n:"Helicopter"},
+  {e:"🐊",n:"Gator"},         {e:"🏍️",n:"Motorcycle"},     {e:"🐋",n:"Whale"},         {e:"✈️",n:"Jet"},
+  {e:"🦖",n:"T-Rex"},         {e:"🛥️",n:"Fishing Yacht"},  {e:"🦅",n:"Eagle"},         {e:"🚀",n:"Rocket"},
+  {e:"🦕",n:"Long-Neck Dino"},{e:"🚂",n:"Train"},          {e:"🐉",n:"Dragon"},        {e:"🛸",n:"Space Ship"},
+  {e:"🥇",n:"Gold Medal"},    {e:"🦁",n:"Lion"},           {e:"🐙",n:"Octopus"},       {e:"🌋",n:"Volcano"},
+  {e:"👑",n:"Crown"},         {e:"🏆",n:"Champion Trophy"}
 ];
 
 const PAGES = {
-  numbers:{title:"Number Racers",   art:"car",   color:"#ff5a36", file:"math-numbers.html",   blurb:"Count to 120, tens & ones, compare numbers"},
-  addsub: {title:"Monster Truck Math",art:"truck",color:"#2f9e44",file:"math-addsub.html",    blurb:"Add & subtract, family word problems"},
-  time:   {title:"Fishing Trip",    art:"boat",  color:"#1c7ed6", file:"math-time-money.html",blurb:"Clocks, coins & measuring"},
-  shapes: {title:"Hero Shapes & Graphs",art:"hero",color:"#d6336c",file:"math-shapes-data.html",blurb:"Shapes, halves & fourths, graphs"},
-  phonics:{title:"Sound Squad Phonics",art:"fish",color:"#7048e8",file:"reading-phonics.html",blurb:"Vowels, magic E, blends, sight words"},
-  stories:{title:"Story Adventures",art:"book",  color:"#e8590c", file:"reading-stories.html",blurb:"Stories, Bible stories, sentences"}
+  numbers:{title:"Number Racers",     e:"🏎️", color:"#ff5a36", file:"math-numbers.html",    blurb:"Count to 120, tens & ones, compare numbers", subject:"Math"},
+  addsub: {title:"Monster Truck Math",e:"🛻", color:"#2f9e44", file:"math-addsub.html",     blurb:"Add & subtract, family word problems", subject:"Math"},
+  time:   {title:"Fishing Trip",      e:"🎣", color:"#1c7ed6", file:"math-time-money.html", blurb:"Clocks, coins & measuring", subject:"Math"},
+  shapes: {title:"Hero Shapes & Graphs",e:"🦸",color:"#d6336c", file:"math-shapes-data.html",blurb:"Shapes, halves & fourths, graphs", subject:"Math"},
+  phonics:{title:"Word Power",        e:"🧠", color:"#7048e8", file:"reading-phonics.html", blurb:"Prefixes, suffixes, tricky words (2nd grade)", subject:"Reading"},
+  stories:{title:"Reading Quest",     e:"📚", color:"#e8590c", file:"reading-stories.html", blurb:"Longer stories, facts & figurative language", subject:"Reading"},
+  science:{title:"Science Lab",       e:"🔬", color:"#0ca678", file:"science.html",         blurb:"Plants, animals, push & pull, the Sun", subject:"Science"}
 };
 
 /* ---------- little helpers ---------- */
@@ -55,6 +54,12 @@ function makeChoices(ans, candidates, n=4, min=0, max=9999){
 }
 const numChoices = (ans,min=0,max=999) => makeChoices(ans,[ans-1,ans+1,ans-2,ans+2,ans+10,ans-10],4,min,max);
 function wordChoices(ans, pool, n=3){ return shuffle([ans, ...shuffle(pool.filter(x=>x!==ans)).slice(0,n-1)]); }
+/* pick from a list of items; when hard=true prefer items marked h:1 */
+function pickLevel(items, hard){
+  const tough=items.filter(x=>x.h), easy=items.filter(x=>!x.h);
+  if(hard && tough.length && Math.random()<0.7) return pick(tough);
+  return pick(easy.length?easy:items);
+}
 
 const ONES=["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"];
 const TENS=["","","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety"];
@@ -65,11 +70,14 @@ function numWord(n){
   return "one hundred "+numWord(n-100);
 }
 
-/* ---------- saving progress (stays in this browser) ---------- */
+/* ---------- saving progress (in this browser) ---------- */
 const store = {
   get(k,d){ try{ const v=localStorage.getItem("hq_"+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
   set(k,v){ try{ localStorage.setItem("hq_"+k,JSON.stringify(v)); }catch(e){} }
 };
+/* ask the browser to keep Hudson's data permanently (not clear it to save space) */
+try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+
 const totalStars = () => store.get("stars",0);
 function addStar(page){
   store.set("stars", totalStars()+1);
@@ -77,12 +85,10 @@ function addStar(page){
   const el=document.getElementById("starCount"); if(el) el.textContent=totalStars();
 }
 const dayKey = (d=new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-
-/* Every answered question is written to the log, which the Progress Report reads. */
 function logAnswer(rec){
   const log=store.get("log",[]);
   log.push(rec);
-  if(log.length>8000) log.splice(0, log.length-8000);
+  if(log.length>20000) log.splice(0, log.length-20000);
   store.set("log",log);
 }
 
@@ -100,7 +106,7 @@ function say(text){
   speechSynthesis.cancel();
   const u=new SpeechSynthesisUtterance(String(text).replace(/_{2,}/g," blank "));
   if(VOICE) u.voice=VOICE;
-  u.rate=0.85; u.pitch=1.05;
+  u.rate=0.88; u.pitch=1.05;
   speechSynthesis.speak(u);
 }
 
@@ -109,9 +115,8 @@ function confetti(){
   const colors=["#ff5a36","#ffc83d","#1c7ed6","#2f9e44","#7048e8","#f06595"];
   for(let i=0;i<60;i++){
     const s=document.createElement("div");
-    const isStar=i%6===0;
     s.className="confetti";
-    if(isStar) s.innerHTML=art("star",null,"","width:34px");
+    if(i%7===0) s.innerHTML=img3d("⭐","","width:40px");
     else { s.style.background=pick(colors); s.style.width=rand(8,14)+"px"; s.style.height=rand(14,22)+"px"; s.style.borderRadius="3px"; }
     s.style.left=Math.random()*100+"vw";
     s.style.animationDuration=(2+Math.random()*2)+"s";
@@ -123,14 +128,15 @@ function confetti(){
 
 const CHEERS=["Awesome, Hudson!","You did it!","Super hero brain!","Turbo fast!","Great job, Hudson!",
   "You crushed it like a monster truck!","Reel-y good!","Way to go!","Hudson, you rock!","Boom! Nailed it!"];
+const HARD_CHEERS=["Challenge crushed!","Wow, that was a hard one!","Big kid brain!","That was a level-up question!"];
 const TRY_AGAIN=["Almost! Try again.","Oops! Give it another try.","Keep going, Hudson! Try again.","Not quite. You can do it!"];
 
 /* ---------- top bar ---------- */
 function topBar(title, isHome=false){
   return `<header class="topbar">
-    ${isHome?`<button class="pillbtn" id="soundBtn"></button>`:`<a class="pillbtn" href="index.html">⬅ Home</a>`}
+    ${isHome?`<button class="pillbtn" id="soundBtn"></button>`:`<a class="pillbtn" href="index.html">← Home</a>`}
     <h1>${title}</h1>
-    <div class="starbadge">${art("star",null,"","width:28px")}<span id="starCount">${totalStars()}</span></div>
+    <div class="starbadge">${img3d("⭐","","width:30px")}<span id="starCount">${totalStars()}</span></div>
   </header>`;
 }
 function bindSound(){
@@ -144,12 +150,14 @@ function bindSayButtons(){
 
 /* ======================================================================
    The game engine. Each dashboard calls startDashboard({...}).
-   An activity's gen() makes ONE question:
-     { q, say, visual, choices, answer, show(c), label(c), wide, small, hint }
+   An activity's gen(hard) makes ONE question. hard=true after a streak of
+   right answers, so questions get tougher as Hudson gets them right.
+     { q, say, visual, choices, answer, show(c), label(c), wide, small, hint, logQ }
    ====================================================================== */
 function startDashboard(cfg){
   window.__cfg = cfg;
   const P = PAGES[cfg.page];
+  document.body.classList.add("page-"+cfg.page);
   document.body.insertAdjacentHTML("afterbegin", topBar(P.title));
   const app=document.getElementById("app");
   const ROUND = cfg.roundLength || 10;
@@ -160,7 +168,8 @@ function startDashboard(cfg){
       <section class="banner">${scene(cfg.page)}
         <div class="banner-text"><p>${cfg.intro}</p>
           <div class="banner-row"><button class="btn say-btn" data-say="${esc(stripTags(cfg.intro))}">🔊 Read to me</button>
-          <span class="mini-stars">${art("star",null,"","width:24px")} ${ps} stars here</span></div></div>
+          <span class="mini-stars">${img3d("⭐","","width:26px")} ${ps} stars here</span>
+          ${cfg.level?`<span class="level-tag">${cfg.level}</span>`:""}</div></div>
       </section>
       <div class="grid">${cfg.activities.map((a,i)=>`
         <button class="card" data-i="${i}" style="--c:${P.color}">
@@ -176,25 +185,31 @@ function startDashboard(cfg){
 
   function startRound(idx){
     const act=cfg.activities[idx];
-    let n=0, stars=0, tries=0, picked=[], started=0, busy=false;
+    let n=0, stars=0, tries=0, picked=[], started=0, busy=false, streak=0, hard=false;
     const startTotal=totalStars();
     say(`${act.title}! Let's go!`);
     setTimeout(next, 900);
 
-    function next(){ if(n>=ROUND) return finish(); tries=0; picked=[]; busy=false; started=Date.now(); render(act.gen()); }
+    function next(){
+      if(n>=ROUND) return finish();
+      tries=0; picked=[]; busy=false; started=Date.now();
+      hard = streak>=3;
+      render(act.gen(hard));
+    }
 
     function render(q){
       const show = q.show || (c=>esc(c));
       const label = q.label || (c=>String(c));
       app.innerHTML=`
         <div class="round-top">
-          <button class="btn back" aria-label="Back">⬅</button>
-          <div class="track"><div class="lane"></div>
-            <span class="runner" style="left:${2+n/ROUND*78}%">${art(cfg.runner||"car", cfg.runnerColor||P.color)}</span>
-            <span class="finish-flag">${art("flag")}</span></div>
-          <div class="round-stars">${art("star",null,"","width:26px")} <b>${stars}</b></div>
+          <button class="btn back" aria-label="Back">←</button>
+          <div class="track"><div class="fill" style="width:${n/ROUND*100}%"></div>
+            <span class="runner" style="left:calc(${n/ROUND*100}% - ${n/ROUND*56}px)">${art(cfg.runner||"car",cfg.runnerColor,"","width:56px")}</span>
+            <span class="finish-flag">${img3d("🏁","","width:40px")}</span></div>
+          <div class="round-stars">${img3d("⭐","","width:28px")} <b>${stars}</b></div>
         </div>
-        <div class="qcard">
+        <div class="qcard ${hard?"is-hard":""}">
+          ${hard?`<div class="hard-badge">⚡ Challenge question!</div>`:""}
           <div class="qtext"><span>${q.q}</span><button class="btn speak" title="Read it to me">🔊</button></div>
           ${q.visual?`<div class="visual">${q.visual}</div>`:""}
           <div class="choices ${q.wide?"wide":""}">
@@ -215,17 +230,19 @@ function startDashboard(cfg){
         if(String(c)===String(q.answer)){
           busy=true;
           const firstTry = tries===1;
+          streak = firstTry ? streak+1 : 0;
           logAnswer({ t:Date.now(), d:dayKey(), p:cfg.page, a:act.title, s:act.std,
-            q:(q.logQ||stripTags(q.q)).slice(0,160), ans:label(q.answer), ok:firstTry, tries, wrong:picked,
-            ms:Math.min(Date.now()-started, 180000) });
+            q:(q.logQ||stripTags(q.q)).slice(0,180), ans:label(q.answer), ok:firstTry, tries, wrong:picked,
+            h:hard?1:0, ms:Math.min(Date.now()-started, 180000) });
           btn.classList.add("right");
           app.querySelectorAll(".choice").forEach(b=>b.disabled=true);
           if(firstTry){ stars++; addStar(cfg.page); }
-          const cheer=pick(CHEERS);
+          const cheer=pick(hard&&firstTry?HARD_CHEERS:CHEERS);
           fb.className="feedback good"; fb.textContent=(firstTry?"⭐ ":"✅ ")+cheer;
           say(cheer);
           n++;
-          app.querySelector(".runner").style.left=(2+n/ROUND*78)+"%";
+          app.querySelector(".fill").style.width=(n/ROUND*100)+"%";
+          app.querySelector(".runner").style.left=`calc(${n/ROUND*100}% - ${n/ROUND*56}px)`;
           app.querySelector(".round-stars b").textContent=stars;
           setTimeout(next, 1700);
         } else {
@@ -243,12 +260,12 @@ function startDashboard(cfg){
       const newPrizes = REWARDS.slice(before, Math.min(after, REWARDS.length));
       app.innerHTML=`
         <div class="finish">
-          ${art("trophy",null,"trophy")}
+          ${img3d("🏆","trophy","width:150px")}
           <h2>Round done, Hudson!</h2>
           <p class="big">You earned <b>${stars}</b> stars out of ${ROUND}!</p>
-          <div class="star-row">${Array.from({length:ROUND},(_,k)=>art("star",k<stars?null:"#dee2e6","","width:34px")).join("")}</div>
+          <div class="star-row">${Array.from({length:ROUND},(_,k)=>img3d("⭐",k<stars?"":"dim","width:36px")).join("")}</div>
           ${newPrizes.length?`<div class="unlock"><div>🎁 NEW PRIZE for your garage!</div>
-              <div class="unlock-art">${newPrizes.map(r=>`<div>${art(r.a,r.c,"","width:150px")}<b>${r.n}</b></div>`).join("")}</div></div>`:
+              <div class="unlock-art">${newPrizes.map(r=>`<div>${img3d(r.e,"","width:140px")}<b>${r.n}</b></div>`).join("")}</div></div>`:
             `<p>${10-totalStars()%10} more stars until your next garage prize!</p>`}
           <div class="row">
             <button class="btn primary again">🔁 Play again</button>

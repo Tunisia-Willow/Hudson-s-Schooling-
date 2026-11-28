@@ -1,6 +1,6 @@
 # 🏁 Hudson's Learning HQ
 
-A 1st grade practice website for Hudson, built on Florida's B.E.S.T. Standards (Grade 1 Math and ELA).
+A practice website for Hudson: 1st grade math and science, 2nd grade reading, built on Florida's standards (B.E.S.T. for math and reading, NGSSS for science).
 
 ## The files
 
@@ -11,8 +11,10 @@ A 1st grade practice website for Hudson, built on Florida's B.E.S.T. Standards (
 | `math-addsub.html` | 🛻 Monster Truck Math: adding, subtracting, family word problems |
 | `math-time-money.html` | 🎣 Fishing Trip: clocks, coins, dollars, measuring |
 | `math-shapes-data.html` | 🦸 Hero Shapes & Graphs: shapes, halves and fourths, graphs |
-| `reading-phonics.html` | 🔤 Sound Squad Phonics: vowels, magic E, blends, sight words, rhymes |
-| `reading-stories.html` | 📖 Story Adventures: stories, Bible stories, vocabulary, sentences |
+| `reading-phonics.html` | 🧠 Word Power (2nd grade): prefixes, suffixes, context clues, homophones |
+| `reading-stories.html` | 📚 Reading Quest (2nd grade): longer stories, facts, opinions, poems, grammar |
+| `science.html` | 🔬 Science Lab: living things, plants, sink/float, push/pull, the Sun |
+| `manifest.json`, `icon-180.png`, `icon-512.png` | Home-screen app icon |
 | `report.html` | 📊 Progress Report for grown-ups (printable) |
 | `art.js` | All the drawings (vector art, sharp on any screen) |
 | `common.js` | Shared code: the game engine, read-aloud voice, stars, family names |

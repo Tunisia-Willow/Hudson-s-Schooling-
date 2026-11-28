@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Progress Report | Hudson's Learning HQ</title>
 <link rel="stylesheet" href="style.css">
+<link rel="apple-touch-icon" href="icon-180.png">
 <style>
   .controls{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;background:#fff;border-radius:var(--radius);padding:16px 20px;box-shadow:var(--soft);margin-bottom:20px}
   .controls label{display:flex;flex-direction:column;font-size:15px;gap:4px}
@@ -39,6 +40,10 @@
   .sessions{display:flex;flex-wrap:wrap;gap:8px}
   .sessions span{background:#f4f6fa;border-radius:999px;padding:4px 12px;font-size:16px}
   .foot{margin-top:28px;font-size:13px;opacity:.65}
+  .backup{margin-top:26px;background:#f4f6fa;border-radius:20px;padding:6px 20px 14px}
+  .backup h3{border:none!important;margin:14px 0 4px!important}
+  .backup p{font-size:16px;margin:0 0 12px}
+  .backup .btn{font-size:15px;padding:8px 16px}
   details.stds{margin-top:22px;font-size:15px}
   details.stds summary{font-weight:800;cursor:pointer}
   @media print{
@@ -66,22 +71,25 @@
     <button class="btn primary" id="printBtn" style="margin-left:auto;background:#1d2a44">🖨️ Print report</button>
   </div>
   <div class="sheet" id="sheet"></div>
+  <div class="sheet noprint" id="backupBox" style="margin-top:20px"></div>
 </main>
 
 <script src="art.js"></script>
 <script src="common.js"></script>
 <script>
 document.body.insertAdjacentHTML("afterbegin", topBar("📊 Progress Report"));
+document.body.className="theme-report";
 
 const STANDARDS = {
   numbers:"MA.1.NSO.1.1 count to 120 by 1s & 10s · MA.1.NSO.1.2 read/write numerals · MA.1.NSO.1.3 tens & ones · MA.1.NSO.1.4 compare with > < =",
   addsub:"MA.1.NSO.2.1 facts within 10 · MA.1.NSO.2.2 within 20 · MA.1.NSO.2.3–2.5 add/subtract 10s & 2-digit · MA.1.AR.1.1 three addends · MA.1.AR.1.2 word problems · MA.1.AR.2.2 meaning of = · MA.1.AR.2.3 missing number",
   time:"MA.1.M.1.1 measure length · MA.1.M.2.1 time to the hour/half hour · MA.1.M.2.2 coins & values · MA.1.M.2.3 value of coins and bills",
   shapes:"MA.1.GR.1.1 2D & 3D shapes · MA.1.GR.1.4 halves & fourths · MA.1.DP.1.1–1.2 tally charts & picture graphs",
-  phonics:"ELA.1.F.1.2 phonological awareness · ELA.1.F.1.3 decoding: digraphs, blends, CVCe, vowel teams, endings, high-frequency words",
-  stories:"ELA.1.R.1.1 story elements · ELA.1.R.1.2 lesson · ELA.1.R.2.2 main idea · ELA.1.V.1.3 context clues · ELA.1.C.3.1 capitals & end marks"
+  phonics:"(2nd grade) ELA.2.V.1.2 prefixes & suffixes · ELA.2.V.1.3 context clues & multiple meanings · ELA.2.V.1.1 synonyms/antonyms · ELA.2.F.1.3 syllables & vowel patterns · ELA.2.C.3.1 homophones, contractions, possessives",
+  stories:"(2nd grade) ELA.2.R.1.1 plot · ELA.2.R.1.2 theme · ELA.2.R.1.4 poetry · ELA.2.R.2.1 text features · ELA.2.R.2.2 central idea · ELA.2.R.2.3 author's purpose · ELA.2.R.2.4 opinion & evidence · ELA.2.R.3.1 similes, idioms, alliteration · ELA.2.C.3.1 conventions",
+  science:"(1st grade, Next Generation Sunshine State Standards) SC.1.L.14.1 senses · SC.1.L.14.2 plant parts · SC.1.L.14.3 living/nonliving · SC.1.L.16.1 parents & young · SC.1.L.17.1 needs · SC.1.P.8.1 properties, sink/float · SC.1.P.12.1 motion · SC.1.P.13.1 push/pull · SC.1.E.5 Sun, stars, gravity, magnifiers · SC.1.E.6 Earth materials"
 };
-const SUBJECT = {numbers:"Math",addsub:"Math",time:"Math",shapes:"Math",phonics:"Reading",stories:"Reading"};
+const SUBJECT = new Proxy({}, {get:(_,k)=>(PAGES[k]&&PAGES[k].subject)||"Other"});
 const pct = (a,b) => b ? Math.round(a/b*100) : 0;
 function status(acc, n){
   if(n<5)     return ["s-none","n","○ Too few to tell"];
@@ -133,8 +141,8 @@ function draw(){
   const byAct=new Map();
   for(const r of rows){
     const k=r.p+"|"+r.a;
-    if(!byAct.has(k)) byAct.set(k,{p:r.p,a:r.a,s:r.s,n:0,ok:0,ms:0});
-    const g=byAct.get(k); g.n++; if(r.ok) g.ok++; g.ms+=r.ms||0;
+    if(!byAct.has(k)) byAct.set(k,{p:r.p,a:r.a,s:r.s,n:0,ok:0,ms:0,hn:0,hok:0});
+    const g=byAct.get(k); g.n++; if(r.ok) g.ok++; g.ms+=r.ms||0; if(r.h){ g.hn++; if(r.ok) g.hok++; }
   }
   const order=Object.keys(PAGES);
   const acts=[...byAct.values()].sort((x,y)=>order.indexOf(x.p)-order.indexOf(y.p) || y.n-x.n);
@@ -149,11 +157,18 @@ function draw(){
   if(!weak.length && ranked.length) summary+=` No weak spots today. Great work!`;
 
   const missed=rows.filter(r=>!r.ok);
+  const allLog=store.get("log",[]);
+  const firstDay=allLog.length?allLog[0].d:dayKey();
+  const loggedStars=allLog.filter(r=>r.ok).length;
+  const earlier=Math.max(0,totalStars()-loggedStars);
+  const hardRows=rows.filter(r=>r.h), hardAcc=pct(hardRows.filter(r=>r.ok).length,hardRows.length);
+  if(hardRows.length) summary+=` He reached <b>${hardRows.length}</b> challenge (harder) question${hardRows.length>1?"s":""} and got <b>${hardAcc}%</b> of them right on the first try.`;
 
   sheet.innerHTML=`
     <h2>Hudson's Progress Report</h2>
-    <p class="sub">${title} · 1st Grade · Florida B.E.S.T. Standards</p>
+    <p class="sub">${title} · Math & Science: 1st grade · Reading: 2nd grade · Florida standards</p>
     <p class="summary">${summary}</p>
+    ${from<=firstDay && earlier>0?`<p class="summary" style="border-left-color:#f59f00">⭐ Hudson also earned <b>${earlier} stars</b> before detailed tracking started on ${prettyDate(firstDay)}. Those stars and his garage prizes are saved, but the question-by-question details from before then were never recorded.</p>`:""}
 
     <div class="tiles">
       <div class="tile"><div class="v">${total}</div><div class="k">questions answered</div></div>
@@ -165,7 +180,7 @@ function draw(){
 
     <h3>By subject</h3>
     <table class="r"><tr><th>Subject</th><th class="num">Questions</th><th class="num">1st-try correct</th><th>Accuracy</th><th>Status</th></tr>
-      ${["Math","Reading"].filter(s=>subj[s]).map(s=>{const a=pct(subj[s].ok,subj[s].n),[c,,l]=status(a,subj[s].n);
+      ${["Math","Reading","Science","Other"].filter(s=>subj[s]).map(s=>{const a=pct(subj[s].ok,subj[s].n),[c,,l]=status(a,subj[s].n);
         return `<tr><td><b>${s}</b></td><td class="num">${subj[s].n}</td><td class="num">${subj[s].ok}</td><td>${meter(a,subj[s].n)}</td><td><span class="status ${c}">${l}</span></td></tr>`;}).join("")}
     </table>
 
@@ -173,7 +188,7 @@ function draw(){
     <table class="r"><tr><th>Topic</th><th>Florida benchmark</th><th class="num">Qs</th><th class="num">1st try</th><th>Accuracy</th><th>Status</th></tr>
       ${acts.map(a=>{const x=pct(a.ok,a.n),[c,,l]=status(x,a.n);
         return `<tr><td><span class="page-tag" style="background:${PAGES[a.p].color}"></span><b>${a.a}</b><br><span style="font-size:13px;opacity:.7">${PAGES[a.p].title}</span></td>
-          <td style="font-size:14px">${a.s}</td><td class="num">${a.n}</td><td class="num">${a.ok}</td><td>${meter(x,a.n)}</td><td><span class="status ${c}">${l}</span></td></tr>`;}).join("")}
+          <td style="font-size:14px">${a.s}${a.hn?`<br><span style="font-size:12px;color:#b07a00">⚡ ${a.hok}/${a.hn} challenge questions right</span>`:""}</td><td class="num">${a.n}</td><td class="num">${a.ok}</td><td>${meter(x,a.n)}</td><td><span class="status ${c}">${l}</span></td></tr>`;}).join("")}
     </table>
     <p style="font-size:14px;opacity:.7;margin:6px 0 0">Mastered = 90%+ right on the first try · Getting there = 70–89% · Needs practice = below 70% · At least 5 questions needed to rate a topic.</p>
 
@@ -186,20 +201,58 @@ function draw(){
     </table>${missed.length>40?`<p style="font-size:14px;opacity:.7">Showing the 40 most recent.</p>`:""}`
     :`<p>Every question was right on the first try! 🎉</p>`}
 
-    <details class="stds"><summary>What each game covers (Florida B.E.S.T. Grade 1)</summary>
+    <details class="stds"><summary>What each game covers (Florida standards)</summary>
       <table class="r">${Object.keys(PAGES).map(k=>`<tr><td><b>${PAGES[k].title}</b></td><td style="font-size:14px">${STANDARDS[k]}</td></tr>`).join("")}</table>
     </details>
 
     <p class="foot">Printed from Hudson's Learning HQ on ${new Date().toLocaleString()}.</p>
-    <p class="noprint" style="margin-top:20px"><button class="btn" id="resetBtn" style="font-size:15px">🗑️ Erase all of Hudson's progress</button></p>`;
+`;
 
+}
+
+function drawBackup(){
+  const allLog=store.get("log",[]);
+  const firstDay=allLog.length?allLog[0].d:dayKey();
+  document.getElementById("backupBox").innerHTML=`
+    <div class="noprint backup">
+      <h3>💾 Keep Hudson's progress safe</h3>
+      <p>Progress is saved inside this browser on this device (records start ${prettyDate(firstDay)}). Save a backup file now and then, for example once a week. You can restore it on any device, and it combines with what is already there, so nothing is lost.</p>
+      <div class="banner-row"><button class="btn primary" id="backupBtn">💾 Save backup file</button>
+        <label class="btn" style="cursor:pointer">📂 Restore / combine a backup<input type="file" id="restoreIn" accept=".json,application/json" hidden></label>
+        <button class="btn" id="resetBtn" style="margin-left:auto">🗑️ Erase all progress</button></div>
+      <p id="backupMsg" style="font-weight:900;color:#22a45d"></p>
+    </div>`;
+  document.getElementById("backupBtn").onclick=()=>{
+    const data={app:"hudson-learning-hq",version:3,exported:new Date().toISOString(),stars:totalStars(),pageStars:store.get("pageStars",{}),log:store.get("log",[])};
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));
+    a.download=`hudson-progress-backup-${dayKey()}.json`; document.body.appendChild(a); a.click(); a.remove();
+    document.getElementById("backupMsg").textContent="✅ Backup saved to your Downloads folder.";
+  };
+  document.getElementById("restoreIn").onchange=async e=>{
+    const f=e.target.files[0]; if(!f) return;
+    try{
+      const d=JSON.parse(await f.text());
+      if(d.app!=="hudson-learning-hq") throw new Error("not a Hudson backup");
+      const seen=new Set(store.get("log",[]).map(r=>r.t+"|"+r.q));
+      const merged=[...store.get("log",[]),...(d.log||[]).filter(r=>!seen.has(r.t+"|"+r.q))].sort((a,b)=>a.t-b.t);
+      const added=merged.length-store.get("log",[]).length;
+      store.set("log",merged);
+      store.set("stars",Math.max(totalStars(),d.stars||0));
+      const ps=store.get("pageStars",{}); for(const k in (d.pageStars||{})) ps[k]=Math.max(ps[k]||0,d.pageStars[k]); store.set("pageStars",ps);
+      document.getElementById("starCount").textContent=totalStars();
+      setRange("all"); drawBackup();
+      document.getElementById("backupMsg").textContent=`✅ Backup combined: ${added} answer${added===1?"":"s"} added. Stars and prizes kept at the highest count.`;
+    }catch(err){ alert("Sorry, that file doesn't look like a Hudson's Learning HQ backup."); }
+  };
   document.getElementById("resetBtn").onclick=()=>{
     if(confirm("Erase ALL of Hudson's stars, garage prizes and report history on this device? This can't be undone.")){
       ["stars","pageStars","log"].forEach(k=>localStorage.removeItem("hq_"+k)); location.reload();
     }
   };
 }
-setRange("today");
+drawBackup();
+setRange(store.get("log",[]).some(r=>r.d===dayKey())?"today":"all");
 </script>
 </body>
 </html>

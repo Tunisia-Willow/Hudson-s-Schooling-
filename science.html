@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Science Lab | Hudson's Learning HQ</title>
+<link rel="stylesheet" href="style.css">
+<link rel="apple-touch-icon" href="icon-180.png">
+</head>
+<body class="theme-science">
+<main id="app"></main>
+<script src="art.js"></script>
+<script src="common.js"></script>
+<script>
+/* Florida 1st grade science (Next Generation Sunshine State Standards, SC.1.*) */
+const withPic = c => `${img3d(c.e)}<span>${c.n}</span>`;
+
+const LIVING=[["🐟","fish",1],["🌳","tree",1],["🐕","dog",1],["🌻","sunflower",1],["🐛","caterpillar",1],["🐢","turtle",1],
+  ["🪱","worm",1],["🦈","shark",1],["🐸","frog",1],["🌵","cactus",1],["🐊","alligator",1],["🍄","mushroom",1],
+  ["🪨","rock",0],["🛻","truck",0],["⚽","ball",0],["🧸","teddy bear",0],["☁️","cloud",0],["💧","water",0],["🏎️","race car",0],
+  ["🎣","fishing rod",0],["🤖","robot",0],["🔥","fire",0]];
+const BABIES=[ /* baby, adult, adult emoji */
+  ["puppy","dog","🐕"],["kitten","cat","🐈"],["chick","chicken","🐔"],["calf","cow","🐄"],["foal","horse","🐎"],
+  ["duckling","duck","🦆"],["cub","bear","🐻"],["fawn","deer","🦌"],["lamb","sheep","🐑"],
+  ["tadpole","frog","🐸",1],["joey","kangaroo","🦘",1],["caterpillar","butterfly","🦋",1],["piglet","pig","🐖"]];
+const SINK=[["🪨","rock",0],["🪙","coin",0],["🔑","key",0],["⚓","anchor",0],["🥄","metal spoon",0],["🪝","fishing hook",0],["🔩","bolt",0],
+  ["🍃","leaf",1],["🍎","apple",1],["🦆","rubber duck",1],["🪵","wooden log",1],["🛶","canoe",1],["🪶","feather",1],["🏐","beach ball",1],["🧊","ice cube",1]];
+const HEAVY=[["🪶","feather",1],["🎈","balloon",1],["🍃","leaf",1],["⚽","soccer ball",3],["🍎","apple",2],["🐕","dog",6],["🍉","watermelon",5],["🛻","truck",10],["🐘","elephant",10]];
+const HOT=[["☕","hot cocoa"],["🔥","campfire"],["🍲","soup"],["☀️","the Sun"]], COLD=[["🧊","ice"],["🍦","ice cream"],["⛄","snowman"],["❄️","snowflake"]];
+const ROUGH=[["🪨","rock"],["🌵","cactus"],["🦔","hedgehog"],["🍍","pineapple"]], SMOOTH=[["🥚","egg"],["🎱","pool ball"],["🍎","apple"],["🪞","mirror"]];
+const SOFT=[["🧸","teddy bear"],["🪶","feather"],["🧽","sponge"],["🛏️","pillow"]], HARD=[["🪨","rock"],["🧱","brick"],["🔨","hammer"],["🪙","coin"]];
+const SIZE=[["🐜","ant",1],["🐞","ladybug",1],["🐟","fish",2],["🐕","dog",3],["🐎","horse",4],["🐘","elephant",5],["🐋","whale",6]];
+const PUSHPULL=[
+  ["Hudson reels in a big fish.","🎣","pull"],["Ryan kicks a soccer ball.","⚽","push"],["Ellie opens a drawer by its handle.","🗄️","pull"],
+  ["Jude rolls his toy truck across the floor.","🛻","push"],["A dog tugs on its leash.","🐕","pull"],["Danny gives Hudson a ride on the swing.","🛝","push"],
+  ["Two teams play tug of war.","🪢","pull"],["Ashley closes the door.","🚪","push"],["Tom pulls the wagon full of fishing gear.","🛒","pull"],
+  ["Hudson presses the elevator button.","🛗","push"],["Sammy shoots a basketball at the hoop.","🏀","push"],["A horse drags a big wagon.","🐎","pull"]];
+const MOVES=[ /* text, emoji, way */
+  ["A race car going around an oval track","🏎️","round and round"],["A swing at the park","🛝","back and forth"],["A snake slithering in the grass","🐍","zigzag"],
+  ["A bowling ball rolling down the lane","🎳","straight line"],["A Ferris wheel","🎡","round and round"],["A rocking chair","🪑","back and forth"],
+  ["A rabbit running away from a fox","🐇","zigzag"],["A bobber floating up and down on the waves","🎣","up and down"],["A car on a long, flat highway","🚗","straight line"],
+  ["The wheels on a monster truck","🛞","round and round"],["A yo-yo","🪀","up and down"]];
+const WAYS=["straight line","zigzag","round and round","back and forth","up and down"];
+const SKY=[ /* q, emoji, right, wrong, wrong, hard */
+  ["The Sun warms the land, the air, and the…","☀️","water","stars","Moon"],
+  ["Which is a HELPFUL thing the Sun does?","🌻","It helps plants grow.","It gives you a sunburn.","It hurts your eyes."],
+  ["Which is a HARMFUL thing the Sun can do?","🥵","It can burn your skin.","It gives us light.","It keeps us warm."],
+  ["How can you stay safe in the Sun?","🧴","Wear sunscreen and a hat.","Look straight at the Sun.","Stay outside all day."],
+  ["How many stars are in the night sky?","✨","More than anyone can count","About ten","Only one"],
+  ["What does a magnifying glass do?","🔍","Makes things look bigger","Makes things look smaller","Makes things disappear"],
+  ["Hudson drops his fishing bobber. Which way does it fall?","⬇️","down to the ground","up to the sky","sideways"],
+  ["Earth's surface is made of rocks, soil, and…","🌎","water","stars","clouds"],
+  ["Rocks can be different in…","🪨","size, shape, color, and texture","how they eat","how they sleep"],
+  ["Why do things fall to the ground when you drop them?","🍎","Gravity pulls them down.","The wind pushes them.","They are tired.",1],
+  ["Are the stars spread evenly across the sky?","🌌","No, some places have more stars.","Yes, they are in neat rows.","There are no stars.",1],
+  ["The Sun is a…","⭐","star","planet","moon",1],
+  ["Which would warm up MORE on a sunny day?","🌞","a dark rock in the sunshine","a rock in the shade","an ice cube in the freezer",1]];
+const NEEDS=[
+  ["What do ALL animals need to live?","🐾","air, water, food, and space","toys, TV, and games","shoes and hats"],
+  ["Hudson's pet fish needs ___ to live.","🐟","water","a race car","a blanket"],
+  ["Which one is NOT something a dog needs to live?","🐕","a video game","food","water"],
+  ["What do people need to live?","👨‍👩‍👦","air, water, food, and shelter","candy and soda","a phone"],
+  ["Why do fish need space in their tank?","🐠","to swim and move around","to watch TV","to play cards"],
+  ["What do plants need to live?","🌱","sunlight, water, air, and soil","milk and cookies","music"],
+  ["If a pond dried up, what would happen to the frogs?","🐸","They would need to find new water.","They would be fine forever.","They would turn into fish.",1],
+  ["Why do birds build nests in trees?","🪺","for shelter and a safe space","to eat the tree","to stay cold",1]];
+const SENSES=[["the monster truck roar","👂","hearing"],["a rainbow in the sky","👀","seeing"],["cookies baking","👃","smelling"],
+  ["if a fish is slimy","✋","touching"],["if lemonade is sour","👅","tasting"],["thunder in a storm","👂","hearing"],
+  ["the colors of a bass","👀","seeing"],["smoke from a campfire","👃","smelling"],["how rough a rock is","✋","touching"],["salty popcorn","👅","tasting"]];
+const SENSE_PIC={hearing:"👂",seeing:"👀",smelling:"👃",touching:"✋",tasting:"👅"};
+
+function plantSVG(part){
+  const glow=p=>p===part?' class="hl"':'';
+  return `<svg class="plant" viewBox="0 0 240 300" aria-hidden="true">
+    <defs><linearGradient id="soil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a0673a"/><stop offset="1" stop-color="#6b4226"/></linearGradient>
+    <linearGradient id="leafg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8ce99a"/><stop offset="1" stop-color="#2f9e44"/></linearGradient>
+    <radialGradient id="pet" cx=".4" cy=".35"><stop offset="0" stop-color="#ffc9de"/><stop offset="1" stop-color="#e64980"/></radialGradient></defs>
+    <style>.hl{animation:hl 1s ease-in-out infinite}@keyframes hl{50%{opacity:.45}}</style>
+    <rect x="0" y="200" width="240" height="100" rx="14" fill="url(#soil)"/>
+    <g${glow("roots")} stroke="#f3d9b1" stroke-width="5" stroke-linecap="round" fill="none">
+      <path d="M120 200 L120 250 M120 215 Q100 235 86 262 M120 222 Q142 240 156 268 M120 240 Q110 262 104 284 M120 236 Q132 260 136 286"/></g>
+    <path${glow("stem")} d="M120 200 C118 160 124 120 120 78" stroke="#2f9e44" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <g${glow("leaves")}><path d="M119 160 C 80 150 58 124 60 104 C 92 104 114 126 119 160 Z" fill="url(#leafg)"/>
+      <path d="M121 132 C 158 126 182 100 182 80 C 150 80 126 102 121 132 Z" fill="url(#leafg)"/>
+      <path d="M119 160 C 96 140 80 124 64 108 M121 132 C 142 114 160 98 178 84" stroke="#2b8a3e" stroke-width="2" fill="none"/></g>
+    <g${glow("flower")}>${[0,60,120,180,240,300].map(a=>`<ellipse cx="120" cy="46" rx="15" ry="26" fill="url(#pet)" transform="rotate(${a} 120 70)"/>`).join("")}
+      <circle cx="120" cy="70" r="15" fill="#ffd43b"/><circle cx="115" cy="65" r="4" fill="#fff3bf"/></g>
+    ${part?`<g><circle cx="${{roots:200,stem:180,leaves:40,flower:200}[part]}" cy="${{roots:262,stem:170,leaves:120,flower:40}[part]}" r="20" fill="#16213a"/>
+      <text x="${{roots:200,stem:180,leaves:40,flower:200}[part]}" y="${{roots:270,stem:178,leaves:128,flower:48}[part]}" text-anchor="middle" font-size="24" font-weight="900" fill="#fff" font-family="Fredoka,Arial">?</text>
+      <line x1="${{roots:182,stem:164,leaves:58,flower:184}[part]}" y1="${{roots:262,stem:172,leaves:118,flower:46}[part]}" x2="${{roots:150,stem:126,leaves:84,flower:146}[part]}" y2="${{roots:262,stem:172,leaves:128,flower:62}[part]}" stroke="#16213a" stroke-width="4" stroke-linecap="round"/></g>`:""}
+  </svg>`;
+}
+const PARTS=["roots","stem","leaves","flower"];
+const PART_JOBS=[["Which part takes in water from the soil?","roots"],["Which part holds the plant up?","stem"],
+  ["Which part uses sunlight to make food for the plant?","leaves"],["Which part makes seeds?","flower"],
+  ["Which part carries water up from the roots to the leaves?","stem",1],["Which part keeps the plant from blowing away in the wind?","roots",1]];
+
+startDashboard({
+  page:"science", runner:"🚀",
+  intro:"Put on your goggles, Scientist Hudson! Explore living things, plants, pushes and pulls, and our amazing Sun.",
+  activities:[
+    { title:"Alive or Not?", icon:"🐸", desc:"Living and nonliving things", std:"SC.1.L.14.3",
+      gen(hard){
+        const [e,n,alive]=pick(LIVING);
+        if(hard && Math.random()<0.5){
+          const it=pick(LIVING.filter(x=>!x[2]));
+          return { q:`How do we know a ${it[1]} is NOT living?`, visual:img3d(it[0],"bigart"),
+            choices:shuffle(["It does not eat, grow, or have babies.","It is not green.","It is too big."]), answer:"It does not eat, grow, or have babies.", wide:true, small:true,
+            hint:"Living things eat, breathe, grow and have babies." };
+        }
+        return { q:`Is a ${n} living or nonliving?`, visual:img3d(e,"bigart"), choices:["Living","Nonliving"], answer:alive?"Living":"Nonliving",
+          show:c=>c==="Living"?"🌱 Living":"🪨 Nonliving", hint:"Does it need food and water? Does it grow and have babies?" };
+      }},
+    { title:"Plant Parts", icon:"🌻", desc:"Roots, stem, leaves, flower", std:"SC.1.L.14.2",
+      gen(hard){
+        if(Math.random()<0.5){ const part=pick(PARTS);
+          return { q:"What part of the plant is the arrow pointing to?", visual:plantSVG(part), choices:PARTS, answer:part,
+            hint:"Roots are under the soil. The stem holds it up. Leaves are flat and green. The flower is on top." }; }
+        const it=pickLevel(PART_JOBS.map(p=>({q:p[0],a:p[1],h:p[2]})),hard);
+        return { q:it.q, visual:plantSVG(null), choices:PARTS, answer:it.a, hint:"Think about what each part does for the plant." };
+      }},
+    { title:"What Do They Need?", icon:"💧", desc:"Air, water, food & space", std:"SC.1.L.17.1",
+      gen(hard){
+        const it=pickLevel(NEEDS.map(x=>({q:x[0],e:x[1],a:x[2],x:[x[3],x[4]],h:x[5]})),hard);
+        return { q:it.q, visual:img3d(it.e,"bigart"), choices:shuffle([it.a,...it.x]), answer:it.a, wide:true, small:true,
+          hint:"All living things need air, water, food, and space (and plants need sunlight)." };
+      }},
+    { title:"Babies & Parents", icon:"🐣", desc:"Young animals look like their parents", std:"SC.1.L.16.1",
+      gen(hard){
+        const it=pickLevel(BABIES.map(b=>({b:b[0],a:b[1],e:b[2],h:b[3]})),hard);
+        const others=shuffle(BABIES.filter(x=>x[1]!==it.a)).slice(0,2);
+        const ch=shuffle([{n:it.a,e:it.e},...others.map(o=>({n:o[1],e:o[2]}))]);
+        if(!hard && Math.random()<0.25) return { q:"Do baby animals look EXACTLY like their parents?",
+          visual:`<div class="sci-pair">${img3d("🐶","","width:110px")}<span class="op">→</span>${img3d("🐕","","width:140px")}</div>`,
+          choices:["Mostly alike, but a little different","Exactly the same","Not alike at all"], answer:"Mostly alike, but a little different", wide:true, small:true,
+          hint:"Puppies look like dogs, but they can have different spots or colors." };
+        return { q:`A ${it.b} grows up to be a…`, choices:ch.map(c=>c.n), answer:it.a, small:true,
+          show:n=>withPic(ch.find(c=>c.n===n)), hint: it.h?"Some babies look very different from their parents at first!":"Think: what animal has a baby called that?" };
+      }},
+    { title:"Sink or Float?", icon:"🛶", desc:"Test it in the water", std:"SC.1.P.8.1",
+      gen(hard){
+        if(hard && Math.random()<0.4){
+          return pick([
+            { q:"A big wooden log is HEAVY. Will it sink or float?", visual:img3d("🪵","bigart"), choices:["Sink","Float"], answer:"Float",
+              show:c=>c==="Sink"?"⬇️ Sink":"⬆️ Float", hint:"Heavy things don't always sink! Wood floats." },
+            { q:"A tiny paper clip is very LIGHT. Will it sink or float?", visual:img3d("📎","bigart"), choices:["Sink","Float"], answer:"Sink",
+              show:c=>c==="Sink"?"⬇️ Sink":"⬆️ Float", hint:"Light things don't always float! Metal usually sinks." },
+            { q:"Why does a fishing bobber float?", visual:img3d("🎣","bigart"), choices:shuffle(["It is filled with air.","It is made of rock.","It is magic."]), answer:"It is filled with air.", wide:true, small:true,
+              hint:"Things with air inside, like balls and bobbers, float." }]);
+        }
+        const [e,n,fl]=pick(SINK);
+        return { q:`If you put a ${n} in water, will it sink or float?`, visual:img3d(e,"bigart"), choices:["Sink","Float"], answer:fl?"Float":"Sink",
+          show:c=>c==="Sink"?"⬇️ Sink":"⬆️ Float", hint:"Metal and rock usually sink. Wood, leaves and things with air inside usually float." };
+      }},
+    { title:"Sort It Out", icon:"⚖️", desc:"Heavy, hot, rough, soft, big", std:"SC.1.P.8.1",
+      gen(hard){
+        const type=pick(["heavy","light","hot","cold","rough","smooth","soft","hard","big"]);
+        const make=(right,wrongPool,q,hint)=>{ const r=pick(right), w=shuffle(wrongPool).slice(0,2);
+          const ch=shuffle([{e:r[0],n:r[1]},...w.map(x=>({e:x[0],n:x[1]}))]);
+          return { q, choices:ch.map(c=>c.n), answer:r[1], small:true, show:n=>withPic(ch.find(c=>c.n===n)), hint }; };
+        if(type==="heavy"||type==="light"||type==="big"){
+          const src=type==="big"?SIZE:HEAVY;
+          let three; do{ three=shuffle(src).slice(0,3); }while(new Set(three.map(x=>x[2])).size<3);
+          const sorted=[...three].sort((a,b)=>a[2]-b[2]); const r=type==="light"?sorted[0]:sorted[2];
+          const ch=three.map(x=>({e:x[0],n:x[1]}));
+          return { q:type==="big"?"Which one is the BIGGEST?":type==="heavy"?"Which one is the HEAVIEST?":"Which one is the LIGHTEST?",
+            choices:ch.map(c=>c.n), answer:r[1], small:true, show:n=>withPic(ch.find(c=>c.n===n)), hint:"Imagine holding each one." };
+        }
+        if(type==="hot") return make(HOT,COLD,"Which one is HOT?","Hot things can warm you up or even burn you.");
+        if(type==="cold") return make(COLD,HOT,"Which one is COLD?","Cold things make your hands chilly.");
+        if(type==="rough") return make(ROUGH,SMOOTH,"Which one feels ROUGH or bumpy?","Rough things are bumpy or scratchy.");
+        if(type==="smooth") return make(SMOOTH,ROUGH,"Which one feels SMOOTH?","Smooth things have no bumps.");
+        if(type==="soft") return make(SOFT,HARD,"Which one is SOFT?","Soft things squish when you press them.");
+        return make(HARD,SOFT,"Which one is HARD?","Hard things don't squish.");
+      }},
+    { title:"Push or Pull?", icon:"🧲", desc:"Forces make things move", std:"SC.1.P.13.1",
+      gen(hard){
+        if(hard && Math.random()<0.4) return pick([
+          { q:"Hudson wants his toy truck to go FASTER. What should he do?", visual:img3d("🛻","bigart"),
+            choices:shuffle(["Push it harder","Push it softer","Don't touch it"]), answer:"Push it harder", wide:true, small:true, hint:"A bigger push makes things move faster." },
+          { q:"What makes a ball that is sitting still start to move?", visual:img3d("⚽","bigart"),
+            choices:shuffle(["a push or a pull","nothing","waiting a long time"]), answer:"a push or a pull", wide:true, small:true, hint:"Things don't move by themselves." },
+          { q:"A magnet pulls a paper clip. Is that a push or a pull?", visual:img3d("🧲","bigart"),
+            choices:["push","pull"], answer:"pull", show:c=>c==="push"?"👉 Push":"👈 Pull", hint:"The clip moves TOWARD the magnet." }]);
+        const [t,e,a]=pick(PUSHPULL);
+        return { q:`${t} Is that a push or a pull?`, visual:img3d(e,"bigart"), choices:["push","pull"], answer:a,
+          show:c=>c==="push"?"👉 Push":"👈 Pull", hint:"A push moves something AWAY from you. A pull moves it TOWARD you." };
+      }},
+    { title:"How Does It Move?", icon:"🎡", desc:"Straight, zigzag, round & round", std:"SC.1.P.12.1",
+      gen(hard){
+        if(Math.random()<0.25){ const three=shuffle([["🐢","turtle",1],["🐌","snail",0],["🏎️","race car",5],["🐇","rabbit",3],["🐆","cheetah",4]]).slice(0,3);
+          const fast=Math.random()<0.5, r=[...three].sort((a,b)=>a[2]-b[2])[fast?2:0], ch=three.map(x=>({e:x[0],n:x[1]}));
+          return { q:`Which one moves the ${fast?"FASTEST":"SLOWEST"}?`, choices:ch.map(c=>c.n), answer:r[1], small:true, show:n=>withPic(ch.find(c=>c.n===n)), hint:"Things can move fast or slow." }; }
+        const [t,e,a]=pick(MOVES);
+        return { q:`How does this move? ${t}.`, visual:img3d(e,"bigart"), choices:shuffle([a,...shuffle(WAYS.filter(w=>w!==a)).slice(0,2)]), answer:a, small:true,
+          hint:"Picture it in your mind. Does it go in a circle, side to side, or straight?" };
+      }},
+    { title:"Sun, Sky & Earth", icon:"☀️", desc:"The Sun, stars, gravity, rocks", std:"SC.1.E.5.1–5.4 · E.6.1–6.2",
+      gen(hard){
+        const it=pickLevel(SKY.map(s=>({q:s[0],e:s[1],a:s[2],x:[s[3],s[4]],h:s[5]})),hard);
+        return { q:it.q, visual:img3d(it.e,"bigart"), choices:shuffle([it.a,...it.x]), answer:it.a, wide:true, small:true,
+          hint:"Think about what you see outside every day." };
+      }},
+    { title:"Five Senses", icon:"👀", desc:"How scientists observe", std:"SC.1.L.14.1 · SC.1.N.1.2",
+      gen(){
+        const [t,e,a]=pick(SENSES);
+        return { q:`Which sense helps you find out about ${t}?`, choices:Object.keys(SENSE_PIC), answer:a, small:true,
+          show:s=>`${img3d(SENSE_PIC[s])}<span>${s}</span>`, hint:"Which body part would you use?" };
+      }}
+  ]
+});
+</script>
+</body>
+</html>

@@ -5,15 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Hudson's Learning HQ</title>
 <link rel="stylesheet" href="style.css">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛻</text></svg>">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hudson HQ">
+<meta name="theme-color" content="#ff5a36">
 </head>
-<body>
+<body class="theme-numbers">
 <main id="hub"></main>
 
 <script src="art.js"></script>
 <script src="common.js"></script>
 <script>
-const GREETINGS = ["Start your engines, Hudson!","Ready to race, Hudson?","Hero time, Hudson!","Let's go fishing for answers!"];
+const GREETINGS = ["Start your engines, Hudson!","Ready to race, Hudson?","Hero time, Hudson!","Let's go fishing for answers!","Science time, Hudson!"];
 
 document.body.insertAdjacentHTML("afterbegin", topBar("Hudson's Learning HQ", true));
 bindSound();
@@ -24,27 +29,31 @@ function drawHub(){
   const greet=pick(GREETINGS);
 
   document.getElementById("hub").innerHTML=`
-    <section class="banner hub-banner">${scene("hub")}
-      <div class="hub-stars bigstars">${art("star")}<div>${stars}<small>stars</small></div></div>
-      <div class="banner-text"><h2>${greet}</h2><p>Pick a game! Every right answer on the first try earns a star. Every 10 stars wins a new ride for your garage!</p>
-        <button class="btn say-btn" data-say="Hi Hudson! ${esc(greet)} Pick a game. Every right answer earns a star. Every ten stars wins a new ride for your garage!">🔊 Read to me</button></div>
+    <section class="banner">${scene("hub")}
+      <div class="hub-stars bigstars">${img3d("⭐","","width:46px")}<div>${stars}<small>stars</small></div></div>
+      <div class="banner-text"><h2>${greet}</h2>
+        <p>Pick a game! Every right answer on the first try earns a star. Every 10 stars wins a new prize for your garage!</p>
+        <div class="banner-row"><button class="btn say-btn" data-say="Hi Hudson! ${esc(greet)} Pick a game. Every right answer earns a star. Every ten stars wins a new prize for your garage!">🔊 Read to me</button></div></div>
     </section>
 
-    <h2 class="section-title">🧮 Math Garage</h2>
+    <h2 class="section-title">${img3d("🧮")} Math Garage</h2>
     <div class="grid">${["numbers","addsub","time","shapes"].map(card).join("")}</div>
 
-    <h2 class="section-title">📚 Reading Lake</h2>
+    <h2 class="section-title">${img3d("📖")} Reading Lake <span class="level-tag" style="font-size:14px">2nd grade level</span></h2>
     <div class="grid">${["phonics","stories"].map(card).join("")}</div>
 
+    <h2 class="section-title">${img3d("🧪")} Science Lab</h2>
+    <div class="grid">${["science"].map(card).join("")}</div>
+
     <div class="garage">
-      <h3>🏠 Hudson's Garage</h3>
-      <p>${earned} of ${REWARDS.length} rides won. ${earned<REWARDS.length?`<b>${10-stars%10} more stars</b> to win the next one!`:"You won EVERYTHING! 🏆"}</p>
-      <div class="slots">${REWARDS.map((r,i)=>`<div class="slot ${i<earned?"":"locked"}">${art(r.a,r.c)}<b>${i<earned?r.n:"🔒 "+((i+1)*10)+" stars"}</b></div>`).join("")}</div>
+      <h3>🏁 Hudson's Garage</h3>
+      <p>${earned} of ${REWARDS.length} prizes won. ${earned<REWARDS.length?`<b style="color:#ffd43b">${10-stars%10} more stars</b> to win the next one!`:"You won EVERYTHING! 🏆"}</p>
+      <div class="slots">${REWARDS.map((r,i)=>`<div class="slot ${i<earned?"won":"locked"}">${img3d(r.e)}<b>${i<earned?r.n:"🔒 "+((i+1)*10)+" ⭐"}</b></div>`).join("")}</div>
     </div>
 
     <div class="grownups">
-      <div><h3>👨‍👩‍👦 For Grown-Ups</h3><p>See what Hudson practiced on any day: topics, accuracy, and questions to review. Printable.</p></div>
-      <a class="btn primary" href="report.html" style="background:#1d2a44">📊 Progress Report</a>
+      <div><h3>👨‍👩‍👦 For Grown-Ups</h3><p>Daily or all-time reports of what Hudson practiced, how he did, and what to review. You can print it or save a backup.</p></div>
+      <a class="btn primary" href="report.html" style="background:#3b5bdb">📊 Progress Report</a>
     </div>`;
 
   bindSayButtons();
@@ -52,10 +61,11 @@ function drawHub(){
   function card(key){
     const p=PAGES[key];
     return `<a class="card" href="${p.file}" style="--c:${p.color}">
-      <span class="card-art">${art(p.art,p.color)}</span>
+      ${key==="science"||key==="phonics"||key==="stories"?`<span class="ribbon">NEW</span>`:""}
+      <span class="card-art">${img3d(p.e)}</span>
       <span class="card-title">${p.title}</span>
       <span class="card-desc">${p.blurb}</span>
-      <span class="card-stars">${art("star")} ${ps[key]||0}</span></a>`;
+      <span class="card-stars">${img3d("⭐","","width:22px")} ${ps[key]||0}</span></a>`;
   }
 }
 drawHub();
